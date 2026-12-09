@@ -10,6 +10,7 @@ import DriverProfile from "../models/driver.model.js";
 import Vehicle from "../models/vehicle.model.js";
 import VehicleInspection from "../models/vehicleInspection.model.js";
 import PassengerProfile from "../models/passengerProfile.model.js";
+import { checkDocumentExpiryService } from "./documentExpiry.service.js";
 import WalletTransaction from "../models/WalletTransaction.model.js";
 import AppError from "../utils/AppError.js";
 
@@ -51,6 +52,15 @@ export const getDriverDashboardService = async (userId) => {
             driverId: driver.id,
         },
     });
+
+    // Document expiry / road-worthiness reminders
+    // (never breaks the dashboard — failures are logged only)
+    let documentExpiry = [];
+    try {
+        documentExpiry = await checkDocumentExpiryService(driver, vehicle);
+    } catch (error) {
+        console.error("DOCUMENT EXPIRY CHECK ERROR:", error.message);
+    }
 
     // Date Range
     const todayStart = new Date();
@@ -340,6 +350,8 @@ const averageDriverRating =
 
         upcomingRides,
 
+        documentExpiry,
+
         newBookingRequests,
 
         notifications: {
@@ -529,6 +541,76 @@ const averagePassengerRating =
         order: [["createdAt", "DESC"]],
     });
 
+    // Pending booking — the design's "Active Ride" card with a
+    // countdown: PENDING bookings auto-expire 15 minutes after creation
+    const pendingBooking = await Booking.findOne({
+        where: {
+            passengerId: userId,
+            bookingStatus: "PENDING",
+        },
+        attributes: [
+            "id",
+            "bookingReference",
+            "fare",
+            "bookingStatus",
+            "createdAt",
+        ],
+        include: [
+            {
+                model: Ride,
+                attributes: [
+                    "pickupLocation",
+                    "destination",
+                    "departureTime",
+                    "status",
+                ],
+            },
+        ],
+        order: [["createdAt", "DESC"]],
+    });
+
+    // Recommended rides — upcoming scheduled trips with seats left
+    const recommendedRides = await Ride.findAll({
+        where: {
+            status: "SCHEDULED",
+            departureTime: { [Op.gt]: new Date() },
+            remainingSeats: { [Op.gt]: 0 },
+        },
+        attributes: [
+            "id",
+            "pickupLocation",
+            "destination",
+            "departureTime",
+            "pricePerSeat",
+            "remainingSeats",
+        ],
+        include: [
+            {
+                model: Vehicle,
+                attributes: ["brand", "model", "color", "plateNumber"],
+                include: [
+                    {
+                        model: DriverProfile,
+                        attributes: ["id"],
+                        include: [
+                            {
+                                model: User,
+                                attributes: [
+                                    "firstName",
+                                    "lastName",
+                                    "profilePicture",
+                                    "isVerified",
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+        order: [["departureTime", "ASC"]],
+        limit: 5,
+    });
+
     // Notification badge
     const unreadNotifications = await Notification.count({
         where: {
@@ -562,6 +644,22 @@ const averagePassengerRating =
             amountSaved,
 },
         upcomingTrip,
+
+        pendingBooking: pendingBooking
+            ? {
+                  id: pendingBooking.id,
+                  bookingReference: pendingBooking.bookingReference,
+                  fare: pendingBooking.fare,
+                  bookingStatus: pendingBooking.bookingStatus,
+                  expiresAt: new Date(
+                      new Date(pendingBooking.createdAt).getTime() +
+                          15 * 60 * 1000
+                  ),
+                  Ride: pendingBooking.Ride,
+              }
+            : null,
+
+        recommendedRides,
 
         currentTrip: currentTrip ? {
         id: currentTrip.id,

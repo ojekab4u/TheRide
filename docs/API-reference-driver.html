@@ -156,6 +156,7 @@ POST /auth/reset-password/9f2c… { "newPassword": "N3wPassw0rd!", "confirmPassw
     <tr><td><code>selfie</code></td><td>file</td><td>Yes</td></tr>
     <tr><td><code>nationalId</code></td><td>file</td><td>optional</td></tr>
     <tr><td><code>fullName</code></td><td>text</td><td>optional — fallback name if OCR unavailable; names auto-populate from the license image</td></tr>
+    <tr><td><code>driverLicenseExpiry</code></td><td>text</td><td>optional — <code>YYYY-MM-DD</code>; drives the dashboard expiry reminder</td></tr>
 </table>
 <pre>{
   "success": true,
@@ -177,7 +178,7 @@ POST /auth/reset-password/9f2c… { "newPassword": "N3wPassw0rd!", "confirmPassw
 <p><strong>400</strong> — <code>Missing documents: driverLicense — kindly upload clear and accepted files</code></p>
 
 <h3><span class="method get">GET</span>/driver-documents · <span class="method patch">PATCH</span>/driver-documents <span class="lock">DRIVER</span></h3>
-<p>PATCH takes <strong>at least one</strong> file field and resets status to <code>PENDING</code> for fresh admin review.</p>
+<p>PATCH takes <strong>at least one</strong> file field and resets status to <code>PENDING</code> for fresh admin review. The optional <code>driverLicenseExpiry</code> (<code>YYYY-MM-DD</code>) text field can be sent on either call.</p>
 
 <h2>3. Driver profile</h2>
 <div class="warn">The "Driving Information" screen was <strong>removed from the design</strong> — the app should not show it. These endpoints keep working for backward compatibility; license details will come from the uploaded license image (OCR, later).</div>
@@ -204,6 +205,7 @@ POST /auth/reset-password/9f2c… { "newPassword": "N3wPassw0rd!", "confirmPassw
     <tr><td><code>plateNumber</code></td><td>required</td></tr>
     <tr><td><code>vehicleType</code></td><td>required — <code>SEDAN</code> <code>SUV</code> <code>MINIBUS</code> <code>TRUCK</code> <code>BIKE</code></td></tr>
     <tr><td><code>seatCapacity</code></td><td>required, 1–80</td></tr>
+    <tr><td><code>insuranceExpiry</code></td><td>optional — <code>YYYY-MM-DD</code>; drives the dashboard expiry reminder</td></tr>
     <tr><td><code>frontImage</code> <code>rearImage</code> <code>leftImage</code> <code>rightImage</code> <code>interiorImage</code></td><td>optional file fields (body URLs also accepted)</td></tr>
 </table>
 <pre>{
@@ -259,9 +261,14 @@ PATCH  /inspections/:vehicleId   (re-upload; resets status to PENDING)</pre>
     },
     "activeRide": null,
     "upcomingRides": [],
+    "documentExpiry": [
+      { "document": "Driver license", "expiryDate": "2026-12-20", "daysLeft": 11, "status": "EXPIRING_SOON" },
+      { "document": "Vehicle insurance", "expiryDate": "2026-11-30", "daysLeft": -9, "status": "EXPIRED" }
+    ],
     "unreadNotifications": 2
   }
 }</pre>
+<div class="note"><strong>Expiry reminders:</strong> <code>documentExpiry</code> lists the licence/insurance dates that are expired or within 30 days. Each expiry date also raises one <code>SYSTEM</code> notification (deduplicated — repeated dashboard loads never spam the driver). Dates come from <code>driverLicenseExpiry</code> (documents) and <code>insuranceExpiry</code> (vehicle).</div>
 
 <h2>6. Wallet, Bank Details &amp; Withdraw (token required)</h2>
 

@@ -376,7 +376,24 @@ export const forgotPasswordService = async ({
         ? null
         : await sendPasswordResetCodeService(user.email);
 
-    await sendResetEmail(user.email, resetToken, frontendUrl, resetCode, linkOnly);
+    try {
+        await sendResetEmail(
+            user.email,
+            resetToken,
+            frontendUrl,
+            resetCode,
+            linkOnly
+        );
+    } catch (error) {
+        console.error("RESET EMAIL ERROR:", error.message);
+
+        // Keep flows running when email delivery is unavailable —
+        // devs read the code/link from server logs.
+        console.warn(
+            `[DEV FALLBACK] Reset for ${user.email}: ` +
+                (linkOnly ? `token=${resetToken}` : `code=${resetCode}`)
+        );
+    }
 
     // Optional SMS notification (never fails the request)
     if (user.phoneNumber) {

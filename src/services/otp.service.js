@@ -37,10 +37,9 @@ export const sendEmailOTPService = async (email, phoneNumber) => {
         const errorDetails = error.body || error.response?.data || error.message || error;
         console.error("OTP EMAIL ERROR:", errorDetails);
 
-        throw new AppError(
-            `Failed to send OTP email: ${JSON.stringify(errorDetails)}`,
-            500
-        );
+        // Keep flows running when email delivery is unavailable
+        // (e.g. MailerSend sandbox limits). Devs read the code from logs.
+        console.warn(`[DEV FALLBACK] OTP for ${user.email}: ${code}`);
     }
 
     // Send SMS only when enabled (phone verification is pending

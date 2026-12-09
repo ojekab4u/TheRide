@@ -52,6 +52,21 @@ export const uploadDriverDocuments = async (
 
         const body = req.body || {};
 
+        // Optional licence expiry date (YYYY-MM-DD) — used for the
+        // document expiry reminders on the driver dashboard
+        if (
+            body.driverLicenseExpiry !== undefined &&
+            body.driverLicenseExpiry !== ""
+        ) {
+            if (isNaN(Date.parse(body.driverLicenseExpiry))) {
+                throw new AppError(
+                    "driverLicenseExpiry must be a YYYY-MM-DD date.",
+                    400
+                );
+            }
+            documentData.driverLicenseExpiry = body.driverLicenseExpiry;
+        }
+
         if (!resolvedName && typeof body.fullName === "string" && body.fullName.trim()) {
             const fullName = body.fullName.trim();
             const parts = fullName.split(/\s+/);
@@ -145,6 +160,22 @@ export const updateDriverDocuments = async (
 
         const documentData =
             await buildDriverDocumentUploads(req.files);
+
+        // Optional licence expiry date (YYYY-MM-DD)
+        const body = req.body || {};
+
+        if (
+            body.driverLicenseExpiry !== undefined &&
+            body.driverLicenseExpiry !== ""
+        ) {
+            if (isNaN(Date.parse(body.driverLicenseExpiry))) {
+                throw new AppError(
+                    "driverLicenseExpiry must be a YYYY-MM-DD date.",
+                    400
+                );
+            }
+            documentData.driverLicenseExpiry = body.driverLicenseExpiry;
+        }
 
         const documents =
             await updateDriverDocumentsService(

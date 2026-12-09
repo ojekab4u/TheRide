@@ -48,6 +48,11 @@ const DriverDocument = sequelize.define(
             defaultValue: VERIFICATION_STATUS.PENDING,
         },
 
+        driverLicenseExpiry: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+
         verifiedAt: {
             type: DataTypes.DATE,
             allowNull: true,

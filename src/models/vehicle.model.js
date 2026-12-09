@@ -72,6 +72,11 @@ const Vehicle = sequelize.define(
             type: DataTypes.STRING,
         },
 
+        insuranceExpiry: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+
         verificationStatus: {
             type: DataTypes.ENUM(
                 "PENDING",

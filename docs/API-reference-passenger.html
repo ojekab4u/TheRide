@@ -140,7 +140,29 @@
 
 <h2>4. Dashboard</h2>
 <h3><span class="method get">GET</span>/dashboard/passenger <span class="lock">PASSENGER</span></h3>
-<pre>{ "success": true, "message": "Passenger dashboard retrieved successfully.", "data": { "…": "…" } }</pre>
+<pre>{
+  "success": true,
+  "message": "Passenger dashboard retrieved successfully.",
+  "data": {
+    "profile": { "firstName": "Ugo", "lastName": "Obi", "verified": true, "rating": 0 },
+    "wallet": { "balance": 3800, "currency": "NGN" },
+    "stats": { "totalTrips": 3, "upcomingTrips": 1, "completedTrips": 2, "cancelledTrips": 0, "amountSpent": 1200, "amountSaved": 0 },
+    "upcomingTrip": { "id": "…", "bookingReference": "ECR-…", "fare": 1200, "Ride": { "pickupLocation": "Lekki Phase 1", "destination": "Victoria Island", "departureTime": "2026-12-10T09:00:00.000Z", "status": "SCHEDULED" } },
+    "pendingBooking": {
+      "id": "…", "bookingReference": "ECR-…", "fare": 1200, "bookingStatus": "PENDING",
+      "expiresAt": "2026-12-09T13:06:31.522Z",
+      "Ride": { "pickupLocation": "Ikeja", "destination": "Yaba", "departureTime": "2026-12-10T13:00:00.000Z", "status": "SCHEDULED" }
+    },
+    "recommendedRides": [
+      { "id": "…", "pickupLocation": "Ikeja", "destination": "Yaba", "departureTime": "2026-12-10T13:00:00.000Z", "pricePerSeat": 1200, "remainingSeats": 3,
+        "Vehicle": { "brand": "Toyota", "model": "Corolla", "DriverProfile": { "User": { "firstName": "Ola", "lastName": "wale", "isVerified": true } } } }
+    ],
+    "currentTrip": null,
+    "recentBookings": [],
+    "notifications": { "unread": 1 }
+  }
+}</pre>
+<div class="note"><strong>Active Ride countdown:</strong> <code>pendingBooking</code> is the latest <code>PENDING</code> booking; the screen counts down to <code>expiresAt</code> (created + 15 minutes) — after that the server auto-cancels it as "Ride Request Expired". <code>recommendedRides</code> = up to 5 upcoming scheduled rides with seats left (newest departure first).</div>
 
 <h2>5. Wallet, funding &amp; bank accounts</h2>
 <ul>

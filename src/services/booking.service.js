@@ -29,11 +29,16 @@ export const createBookingService = async (
         rideId,
         numberOfSeats,
         travelDate,
-        isRecurring,
+        isRecurring: isRecurringRaw,
         recurrenceDays,
         recurrenceStartDate,
         recurrenceEndDate,
     } = bookingData;
+
+    // Accept boolean or string values — the string "false" is truthy
+    // and used to reject every non-recurring booking
+    const isRecurring =
+        isRecurringRaw === true || isRecurringRaw === "true";
 
     // Find passenger profile
     const passenger = await PassengerProfile.findOne({

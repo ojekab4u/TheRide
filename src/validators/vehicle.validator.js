@@ -46,6 +46,11 @@ export const createVehicleValidator = [
             max: 80,
         })
         .withMessage("Seat capacity must be between 1 and 80."),
+
+    body("insuranceExpiry")
+        .optional()
+        .isISO8601()
+        .withMessage("insuranceExpiry must be a YYYY-MM-DD date."),
 ];
 
 export const updateVehicleValidator = [
@@ -67,6 +72,7 @@ export const updateVehicleValidator = [
     body("plateNumber").optional().trim(),
 
     body("vehicleType")
+    .optional()
     .customSanitizer(value =>
         value?.trim().toUpperCase()
     )
@@ -86,4 +92,9 @@ export const updateVehicleValidator = [
             max: 80,
         })
         .withMessage("Seat capacity must be between 1 and 80."),
+
+    body("insuranceExpiry")
+        .optional()
+        .isISO8601()
+        .withMessage("insuranceExpiry must be a YYYY-MM-DD date."),
 ];
