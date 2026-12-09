@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import {
     MailerSend,
     EmailParams,
@@ -14,17 +15,46 @@ const FROM_EMAIL =
 
 const FROM_NAME = "EcoRide";
 
+// Gmail SMTP — primary channel (free, no domain, works on Render).
+// Requires EMAIL_USER + EMAIL_PASS (a Google App Password) in .env.
+const smtpTransporter =
+    process.env.EMAIL_USER && process.env.EMAIL_PASS
+        ? nodemailer.createTransport({
+              service: "gmail",
+              auth: {
+                  user: process.env.EMAIL_USER,
+                  pass: process.env.EMAIL_PASS,
+              },
+          })
+        : null;
+
+// Sends via Gmail SMTP when configured; otherwise falls back
+// to the MailerSend API. Callers turn failures into the
+// [DEV FALLBACK] log so no endpoint ever breaks.
+const deliverEmail = async (to, subject, html) => {
+    if (smtpTransporter) {
+        return await smtpTransporter.sendMail({
+            from: `"${FROM_NAME}" <${process.env.EMAIL_USER}>`,
+            to,
+            subject,
+            html,
+        });
+    }
+
+    const emailParams = new EmailParams()
+        .setFrom(new Sender(FROM_EMAIL, FROM_NAME))
+        .setTo([new Recipient(to)])
+        .setSubject(subject)
+        .setHtml(html);
+
+    return await mailerSend.email.send(emailParams);
+};
+
 export const sendOTPEmail = async (email, otp) => {
     try {
-        const emailParams = new EmailParams()
-            .setFrom(
-                new Sender(FROM_EMAIL, FROM_NAME)
-            )
-            .setTo([
-                new Recipient(email)
-            ])
-            .setSubject("Verify Your EcoRide Account")
-            .setHtml(`
+        const subject = "Verify Your EcoRide Account";
+
+        const html = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
                     <h2>Email Verification</h2>
 
@@ -46,15 +76,12 @@ export const sendOTPEmail = async (email, otp) => {
                         you can ignore this email.
                     </p>
                 </div>
-            `);
+            `;
 
-        const response =
-            await mailerSend.email.send(emailParams);
-
-        return response;
+        return await deliverEmail(email, subject, html);
     } catch (error) {
         console.error(
-            "MAILERSEND OTP ERROR:",
+            "EMAIL SEND ERROR:",
             error.body || error.message || error
         );
 
@@ -129,15 +156,9 @@ export const sendResetEmail = async (
             `
             : "";
 
-        const emailParams = new EmailParams()
-            .setFrom(
-                new Sender(FROM_EMAIL, FROM_NAME)
-            )
-            .setTo([
-                new Recipient(email)
-            ])
-            .setSubject("Reset Your EcoRide Password")
-            .setHtml(`
+        const subject = "Reset Your EcoRide Password";
+
+        const html = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
                     <h2>Reset Password</h2>
                     ${codeBlock}
@@ -147,15 +168,12 @@ export const sendResetEmail = async (
                         you can ignore this email.
                     </p>
                 </div>
-            `);
+            `;
 
-        const response =
-            await mailerSend.email.send(emailParams);
-
-        return response;
+        return await deliverEmail(email, subject, html);
     } catch (error) {
         console.error(
-            "MAILERSEND RESET EMAIL ERROR:",
+            "EMAIL SEND ERROR:",
             error.body || error.message || error
         );
 
