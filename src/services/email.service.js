@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import nodemailer from "nodemailer";
 import {
     MailerSend,
@@ -5,6 +6,10 @@ import {
     Sender,
     Recipient,
 } from "mailersend";
+
+// Render's IPv6 route to Gmail is unreachable (ENETUNREACH) —
+// force every lookup to prefer IPv4 so SMTP actually connects.
+dns.setDefaultResultOrder("ipv4first");
 
 const mailerSend = new MailerSend({
     apiKey: process.env.MAILERSEND_API_KEY,
