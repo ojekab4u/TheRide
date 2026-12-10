@@ -31,16 +31,13 @@ export const sendEmailOTPService = async (email, phoneNumber) => {
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
     });
 
-    try {
-        await sendOTPEmail(user.email, code);
-    } catch (error) {
+    // Send in the background — the API must not wait on email
+    // delivery. On failure the code is logged for devs.
+    void sendOTPEmail(user.email, code).catch((error) => {
         const errorDetails = error.body || error.response?.data || error.message || error;
         console.error("OTP EMAIL ERROR:", errorDetails);
-
-        // Keep flows running when email delivery is unavailable
-        // (e.g. MailerSend sandbox limits). Devs read the code from logs.
         console.warn(`[DEV FALLBACK] OTP for ${user.email}: ${code}`);
-    }
+    });
 
     // Send SMS only when enabled (phone verification is pending
     // Termii sender-ID approval — email is the only channel for now)
