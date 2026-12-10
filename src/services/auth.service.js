@@ -393,7 +393,8 @@ export const forgotPasswordService = async ({
     });
 
     // Optional SMS notification (never fails the request)
-    if (user.phoneNumber) {
+    // Only when SMS is enabled — Termii sender-ID approval pending
+    if (user.phoneNumber && process.env.ENABLE_SMS_OTP === "true") {
         try {
             await sendSMS(
                 user.phoneNumber,

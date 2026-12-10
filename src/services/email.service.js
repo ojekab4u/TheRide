@@ -20,11 +20,18 @@ const FROM_NAME = "EcoRide";
 const smtpTransporter =
     process.env.EMAIL_USER && process.env.EMAIL_PASS
         ? nodemailer.createTransport({
-              service: "gmail",
+              host: "smtp.gmail.com",
+              // Port 465 (implicit TLS) hangs from Render's network
+              // (ENETUNREACH/timeout); 587 + STARTTLS is reliable.
+              port: 587,
+              secure: false,
+              requireTLS: true,
               auth: {
                   user: process.env.EMAIL_USER,
                   pass: process.env.EMAIL_PASS,
               },
+              connectionTimeout: 15000,
+              greetingTimeout: 10000,
           })
         : null;
 
