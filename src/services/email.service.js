@@ -40,10 +40,42 @@ const smtpTransporter =
           })
         : null;
 
-// Sends via Gmail SMTP when configured; otherwise falls back
-// to the MailerSend API. Callers turn failures into the
-// [DEV FALLBACK] log so no endpoint ever breaks.
+// Brevo HTTPS API — primary channel when BREVO_API_KEY is set.
+// HTTPS only (no SMTP), so it works from Render's network.
+// Free plan: 300 emails/day, single-sender verification, no domain.
+const sendViaBrevo = async (to, subject, html) => {
+    const apiKey = process.env.BREVO_API_KEY;
+    if (!apiKey) return false;
+
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+            "api-key": apiKey,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            sender: { name: FROM_NAME, email: process.env.EMAIL_USER },
+            to: [{ email: to }],
+            subject,
+            htmlContent: html,
+        }),
+    });
+
+    if (!res.ok) {
+        throw new Error(`Brevo ${res.status}: ${await res.text()}`);
+    }
+    return true;
+};
+
+// Delivery order: Brevo (HTTPS) → Gmail SMTP → MailerSend.
+// Callers turn failures into the [DEV FALLBACK] log so no
+// endpoint ever breaks.
 const deliverEmail = async (to, subject, html) => {
+    // Brevo first — only when the API key exists
+    if (process.env.BREVO_API_KEY) {
+        return await sendViaBrevo(to, subject, html);
+    }
+
     if (smtpTransporter) {
         return await smtpTransporter.sendMail({
             from: `"${FROM_NAME}" <${process.env.EMAIL_USER}>`,
@@ -97,9 +129,8 @@ export const sendOTPEmail = async (email, otp) => {
             error.body || error.message || error
         );
 
-        throw new Error(
-            "Failed to send OTP email."
-        );
+        // Rethrow the real error so /api/v1/test/email shows it
+        throw error;
     }
 };
 
@@ -189,8 +220,7 @@ export const sendResetEmail = async (
             error.body || error.message || error
         );
 
-        throw new Error(
-            "Failed to send password reset email."
-        );
+        // Rethrow the real error so /api/v1/test/email shows it
+        throw error;
     }
 };
