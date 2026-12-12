@@ -34,6 +34,8 @@ import chatRoutes from "./src/routes/chat.routes.js";
 import bankAccountRoutes from "./src/routes/bankAccount.routes.js";
 import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import corporateRoutes from "./src/routes/corporate.routes.js";
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./src/config/swagger.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -66,6 +68,13 @@ app.get("/", (req, res) => {
 
 // Serve API reference docs — /docs/API-reference-driver.html
 app.use("/docs", express.static(path.join(__dirname, "docs")));
+
+// Incremental OpenAPI docs (new modules) — /api-docs
+app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec)
+);
 
 const PORT = process.env.PORT || 3000;
 
