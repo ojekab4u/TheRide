@@ -22,6 +22,8 @@ import UserReport from "./userReport.model.js";
 import SavedLocation from "./savedLocation.model.js";
 import Conversation from "./conversation.model.js";
 import Message from "./message.model.js";
+import NotificationPreference from "./notificationPreference.model.js";
+import CorporateInvitation from "./corporateInvitation.model.js";
 
 
 // USER RELATIONSHIPS
@@ -309,4 +311,6 @@ export {
     SavedLocation,
     Conversation,
     Message,
+    NotificationPreference,
+    CorporateInvitation,
 };

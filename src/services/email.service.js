@@ -227,3 +227,60 @@ export const sendResetEmail = async (
         throw error;
     }
 };
+
+export const sendCorporateInvitationEmail = async (
+    email,
+    companyName,
+    token
+) => {
+    try {
+        const baseUrl =
+            process.env.FRONTEND_URL || "http://localhost:5500";
+
+        const inviteUrl =
+            `${baseUrl}/AcceptInvitation.html?token=${token}`;
+
+        const subject =
+            `You're invited to join ${companyName} on TheRide`;
+
+        const html = `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+                    <h2>Join ${companyName}</h2>
+                    <p>
+                        ${companyName} has invited you to join their
+                        corporate account on TheRide.
+                    </p>
+                    <p>
+                        Click the button below to accept the invitation:
+                    </p>
+                    <a
+                        href="${inviteUrl}"
+                        style="
+                            display: inline-block;
+                            padding: 12px 20px;
+                            background: #000;
+                            color: #fff;
+                            text-decoration: none;
+                            border-radius: 5px;
+                        "
+                    >
+                        Accept Invitation
+                    </a>
+                    <p>This invitation expires in 7 days.</p>
+                    <p>
+                        If you were not expecting this invitation,
+                        you can ignore this email.
+                    </p>
+                </div>
+            `;
+
+        return await deliverEmail(email, subject, html);
+    } catch (error) {
+        console.error(
+            "EMAIL SEND ERROR:",
+            error.body || error.message || error
+        );
+
+        throw error;
+    }
+};

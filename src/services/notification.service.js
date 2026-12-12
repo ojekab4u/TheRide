@@ -1,5 +1,16 @@
 import Notification from "../models/notification.model.js";
+import NotificationPreference from "../models/notificationPreference.model.js";
 import AppError from "../utils/AppError.js";
+
+// Notification type -> preference field it is gated by.
+const PREFERENCE_BY_TYPE = {
+    BOOKING: "bookingUpdates",
+    RIDE: "rideUpdates",
+    PAYMENT: "paymentUpdates",
+    WALLET: "paymentUpdates",
+    SYSTEM: "systemUpdates",
+    CORPORATE: "corporateUpdates",
+};
 
 export const createNotification = async ({
     userId,
@@ -8,6 +19,20 @@ export const createNotification = async ({
     type,
     referenceId = null,
 }) => {
+
+    // Opt-in enforcement: off unless explicitly enabled, so existing
+    // notification behaviour is unchanged by default.
+    if (process.env.ENFORCE_NOTIFICATION_PREFERENCES === "true") {
+        const preferences = await NotificationPreference.findOne({
+            where: { userId },
+        });
+
+        const field = PREFERENCE_BY_TYPE[type];
+
+        if (preferences && field && preferences[field] === false) {
+            return null;
+        }
+    }
 
     return await Notification.create({
         userId,

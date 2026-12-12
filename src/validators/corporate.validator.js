@@ -71,3 +71,21 @@ export const updateCorporateProfileValidator = [
         .trim(),
 
 ];
+
+export const createInvitationValidator = [
+
+    body("email")
+        .trim()
+        .isEmail()
+        .withMessage("A valid email is required."),
+
+];
+
+export const acceptInvitationValidator = [
+
+    body("token")
+        .trim()
+        .notEmpty()
+        .withMessage("Invitation token is required."),
+
+];

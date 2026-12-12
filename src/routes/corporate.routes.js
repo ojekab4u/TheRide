@@ -37,6 +37,18 @@ import {
 } from "../validators/corporateEmployee.validator.js";
 
 import {
+    createInvitationValidator,
+    acceptInvitationValidator,
+} from "../validators/corporate.validator.js";
+
+import {
+    createInvitation,
+    getInvitations,
+    cancelInvitation,
+    acceptInvitation,
+} from "../controllers/corporateInvitation.controller.js";
+
+import {
     getCorporateTrips,
     getCorporateTripDetails,
     getCorporateReportSummary,
@@ -151,6 +163,39 @@ router.delete(
     protect,
     authorize(ROLES.CORPORATE_ADMIN),
     removeEmployee
+);
+
+// EMPLOYEE INVITATIONS
+
+router.post(
+    "/invitations",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    createInvitationValidator,
+    validate,
+    createInvitation
+);
+
+router.get(
+    "/invitations",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    getInvitations
+);
+
+router.post(
+    "/invitations/accept",
+    protect,
+    acceptInvitationValidator,
+    validate,
+    acceptInvitation
+);
+
+router.delete(
+    "/invitations/:id",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    cancelInvitation
 );
 
 // TRIPS & REPORTS
