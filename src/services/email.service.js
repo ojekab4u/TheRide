@@ -54,7 +54,10 @@ const sendViaBrevo = async (to, subject, html) => {
             "Content-Type": "application/json",
         },
         body: JSON.stringify({
-            sender: { name: FROM_NAME, email: process.env.EMAIL_USER },
+            sender: {
+                name: FROM_NAME,
+                email: process.env.BREVO_SENDER_EMAIL || process.env.EMAIL_USER,
+            },
             to: [{ email: to }],
             subject,
             htmlContent: html,
