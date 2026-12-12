@@ -36,6 +36,12 @@ import {
     updateEmployeeValidator,
 } from "../validators/corporateEmployee.validator.js";
 
+import {
+    getCorporateTrips,
+    getCorporateTripDetails,
+    getCorporateReportSummary,
+} from "../controllers/corporatePortal.controller.js";
+
 
 
 const router = express.Router();
@@ -145,5 +151,28 @@ router.delete(
     protect,
     authorize(ROLES.CORPORATE_ADMIN),
     removeEmployee
+);
+
+// TRIPS & REPORTS
+
+router.get(
+    "/trips",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    getCorporateTrips
+);
+
+router.get(
+    "/trips/:id",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    getCorporateTripDetails
+);
+
+router.get(
+    "/reports/summary",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    getCorporateReportSummary
 );
 export default router;
