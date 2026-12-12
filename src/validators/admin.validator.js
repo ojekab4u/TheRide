@@ -33,3 +33,21 @@ export const updateUserRoleValidator = [
         .withMessage("Invalid role."),
 
 ];
+
+
+export const updateReportStatusValidator = [
+
+    body("status")
+        .trim()
+        .toUpperCase()
+        .isIn([
+            "PENDING",
+            "REVIEWED",
+            "RESOLVED",
+            "DISMISSED",
+        ])
+        .withMessage(
+            "Status must be PENDING, REVIEWED, RESOLVED or DISMISSED."
+        ),
+
+];

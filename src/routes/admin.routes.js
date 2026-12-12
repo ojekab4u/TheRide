@@ -32,6 +32,7 @@ import {
 import {
     reviewValidator,
     updateUserRoleValidator,
+    updateReportStatusValidator,
 } from "../validators/admin.validator.js";
 import {
     getAllInspectionsForReview,
@@ -42,6 +43,15 @@ import {
 import {
     getAdminDashboard,
 } from "../controllers/adminAnalytics.controller.js";
+
+import {
+    getAdminBookings,
+    getAdminBookingDetails,
+    getAdminPayments,
+    getAdminReports,
+    updateAdminReportStatus,
+    getAdminVerifications,
+} from "../controllers/adminConsole.controller.js";
 
 import {reviewInspectionValidator} from "../validators/vehicleInspection.validator.js"
 
@@ -194,6 +204,52 @@ router.patch(
     reviewValidator,
     validate,
     reviewCorporateProfile
+);
+
+// ADMIN CONSOLE
+
+router.get(
+    "/bookings",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getAdminBookings
+);
+
+router.get(
+    "/bookings/:id",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getAdminBookingDetails
+);
+
+router.get(
+    "/payments",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getAdminPayments
+);
+
+router.get(
+    "/reports",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getAdminReports
+);
+
+router.patch(
+    "/reports/:id",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    updateReportStatusValidator,
+    validate,
+    updateAdminReportStatus
+);
+
+router.get(
+    "/verifications",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getAdminVerifications
 );
 
 export default router;
