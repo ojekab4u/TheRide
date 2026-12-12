@@ -28,6 +28,8 @@ import tripRoutes from "./src/routes/trip.routes.js";
 import dashboardRoutes from "./src/routes/dashboard.routes.js";
 import notificationRoutes from "./src/routes/notification.routes.js";
 import earningRoutes from "./src/routes/earning.routes.js";
+import reportRoutes from "./src/routes/report.routes.js";
+import savedLocationRoutes from "./src/routes/savedLocation.routes.js";
 import bankAccountRoutes from "./src/routes/bankAccount.routes.js";
 import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import corporateRoutes from "./src/routes/corporate.routes.js";
@@ -105,6 +107,8 @@ app.use("/api/v1/ratings", ratingRoutes);
 app.use("/api/v1/test", testRoutes);
 
 app.use("/api/v1/otp", otpRoutes);
+app.use("/api/v1/reports", reportRoutes);
+app.use("/api/v1/saved-locations", savedLocationRoutes);
 app.use(errorHandler);
 
 app.listen(PORT, () => {

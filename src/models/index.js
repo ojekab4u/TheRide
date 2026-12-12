@@ -18,6 +18,8 @@ import PassengerDocument from "./passengerDocument.model.js";
 import CorporateProfile from "./corporateProfile.model.js";
 import CorporateDocument from "./corporateDocument.model.js";
 import CorporateEmployee from "./corporateEmployee.model.js"
+import UserReport from "./userReport.model.js";
+import SavedLocation from "./savedLocation.model.js";
 
 
 // USER RELATIONSHIPS
@@ -301,4 +303,6 @@ export {
     CorporateDocument,
     WalletTransaction,
     CorporateEmployee,
+    UserReport,
+    SavedLocation,
 };
