@@ -20,6 +20,8 @@ import CorporateDocument from "./corporateDocument.model.js";
 import CorporateEmployee from "./corporateEmployee.model.js"
 import UserReport from "./userReport.model.js";
 import SavedLocation from "./savedLocation.model.js";
+import Conversation from "./conversation.model.js";
+import Message from "./message.model.js";
 
 
 // USER RELATIONSHIPS
@@ -305,4 +307,6 @@ export {
     CorporateEmployee,
     UserReport,
     SavedLocation,
+    Conversation,
+    Message,
 };
