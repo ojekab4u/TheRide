@@ -16,7 +16,7 @@ export const getDriverEarnings = async (
     try {
 
         const earnings =
-            await getDriverEarningsService();
+            await getDriverEarningsService(req.user.id);
 
         return successResponse(
             res,
@@ -38,7 +38,7 @@ export const getEarningHistory = async (
     try {
 
         const history =
-            await getEarningHistoryService();
+            await getEarningHistoryService(req.user.id, req.query);
 
         return successResponse(
             res,
@@ -60,7 +60,7 @@ export const getEarningSummary = async (
     try {
 
         const summary =
-            await getEarningSummaryService();
+            await getEarningSummaryService(req.user.id);
 
         return successResponse(
             res,
