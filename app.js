@@ -36,6 +36,8 @@ import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import corporateRoutes from "./src/routes/corporate.routes.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./src/config/swagger.js";
+import { createServer } from "node:http";
+import { initializeSocket } from "./src/realtime/socket.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -122,6 +124,10 @@ app.use("/api/v1/saved-locations", savedLocationRoutes);
 app.use("/api/v1/conversations", chatRoutes);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+const server = createServer(app);
+
+initializeSocket(server);
+
+server.listen(PORT, () => {
  
 });

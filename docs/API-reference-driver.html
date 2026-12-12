@@ -476,7 +476,21 @@ PATCH  /inspections/:vehicleId   (re-upload; resets status to PENDING)</pre>
     <tr><td><code>POST /conversations/:id/messages</code></td><td><code>{ "body": "On my way" }</code> (1–2000 chars)</td></tr>
     <tr><td><code>PATCH /conversations/:id/read</code></td><td>Marks the other side's messages as read</td></tr>
 </table>
-<div class="note">Only the two participants can access a thread; anyone else gets <code>404</code>. REST chat for now (no websocket).</div>
+<div class="note">Only the two participants can access a thread; anyone else gets <code>404</code>.</div>
+<h3>Realtime (Socket.IO)</h3>
+<p>Connect to the API origin (not <code>/api/v1</code>) with the same JWT:</p>
+<pre>import { io } from "socket.io-client";
+const socket = io("https://ecoride-backend-0ll4.onrender.com", {
+  auth: { token }
+});</pre>
+<table>
+    <tr><th style="width:26%">Event</th><th>Direction / payload</th></tr>
+    <tr><td><code>conversation:join</code></td><td>client → server <code>{ conversationId }</code>; ack <code>{ ok: true }</code> or <code>{ ok: false, error }</code></td></tr>
+    <tr><td><code>message:send</code></td><td>client → server <code>{ conversationId, body }</code>; ack <code>{ ok, message }</code></td></tr>
+    <tr><td><code>message:new</code></td><td>server → room; the saved message</td></tr>
+    <tr><td><code>conversation:read</code></td><td>client → server <code>{ conversationId }</code>; ack <code>{ ok, updated }</code>; broadcast <code>{ conversationId, readerId, updated }</code></td></tr>
+</table>
+<p>Only the two participants can join a room. REST remains the source of truth for history.</p>
 
 <h2>13. Reports &amp; saved locations</h2>
 <h3><span class="method">POST</span>/reports</h3>
