@@ -100,6 +100,57 @@
     <tr><td><code>PATCH /admin/users/:id/role</code></td><td><code>{ "role": "PASSENGER" | "DRIVER" | "CORPORATE_ADMIN" | "PLATFORM_ADMIN" }</code></td></tr>
 </table>
 
+<h2>8. Admin console</h2>
+<table>
+    <tr><th style="width:34%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>GET /admin/bookings</code></td><td>All platform bookings. Query: <code>status</code>, <code>rideId</code>, <code>passengerId</code>, <code>search</code> (booking reference), <code>page</code>, <code>limit</code></td></tr>
+    <tr><td><code>GET /admin/bookings/:id</code></td><td>Booking with ride, passenger and payment</td></tr>
+    <tr><td><code>GET /admin/payments</code></td><td>Payments + totals. Query: <code>status</code>, <code>method</code>, <code>type</code>, <code>userId</code>, <code>page</code>, <code>limit</code></td></tr>
+    <tr><td><code>GET /admin/reports</code></td><td>User reports. Query: <code>status</code>, <code>reason</code>, <code>page</code>, <code>limit</code></td></tr>
+    <tr><td><code>PATCH /admin/reports/:id</code></td><td><code>{ "status": "PENDING" | "REVIEWED" | "RESOLVED" | "DISMISSED" }</code></td></tr>
+    <tr><td><code>GET /admin/verifications</code></td><td>Unified queue across driver documents, passenger documents and vehicle inspections. Query: <code>type</code> (<code>DRIVER_DOCUMENT</code> | <code>PASSENGER_DOCUMENT</code> | <code>VEHICLE_INSPECTION</code>), <code>status</code>, <code>page</code>, <code>limit</code></td></tr>
+</table>
+
+<h3><span class="method get">GET</span>/admin/payments</h3>
+<pre>{
+  "success": true,
+  "message": "Payments retrieved successfully.",
+  "data": {
+    "totalItems": 2, "totalPages": 1, "currentPage": 1, "pageSize": 10,
+    "data": [ { "id": "…", "amount": "4200.00", "paymentMethod": "WALLET",
+                "paymentStatus": "SUCCESS", "paymentType": "BOOKING",
+                "bookingId": "…", "User": { "id": "…", "email": "…" } } ],
+    "summary": {
+      "totalAmount": 6200,
+      "count": 2,
+      "byStatus": [ { "status": "SUCCESS", "amount": 6200, "count": 2 } ]
+    }
+  }
+}</pre>
+
+<h3><span class="method get">GET</span>/admin/verifications</h3>
+<pre>{
+  "success": true,
+  "message": "Verifications retrieved successfully.",
+  "data": {
+    "totalItems": 4, "totalPages": 1, "currentPage": 1, "pageSize": 10,
+    "data": [
+      {
+        "id": "…",
+        "type": "DRIVER_DOCUMENT",     // DRIVER_DOCUMENT | PASSENGER_DOCUMENT | VEHICLE_INSPECTION
+        "status": "PENDING",
+        "submittedAt": "2026-11-20T12:00:00.000Z",
+        "reviewedAt": null,
+        "note": null,
+        "userId": "…",
+        "userName": "Tunde Fashola",
+        "documents": { "driverLicense": "https://…", "selfie": "https://…" }
+      }
+    ]
+  }
+}</pre>
+<div class="note">Inspection statuses are <code>PENDING</code> / <code>PASSED</code> / <code>FAILED</code>; the queue maps <code>APPROVED</code> → <code>PASSED</code> and <code>REJECTED</code> → <code>FAILED</code> when filtering by status.</div>
+
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 403 non-admin token · 404 unknown id · 422 validation</pre>
 

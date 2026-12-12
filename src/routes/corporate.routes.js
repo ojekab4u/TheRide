@@ -39,6 +39,7 @@ import {
 import {
     createInvitationValidator,
     acceptInvitationValidator,
+    reviewApprovalValidator,
 } from "../validators/corporate.validator.js";
 
 import {
@@ -47,6 +48,11 @@ import {
     cancelInvitation,
     acceptInvitation,
 } from "../controllers/corporateInvitation.controller.js";
+
+import {
+    getCorporateApprovals,
+    reviewCorporateApproval,
+} from "../controllers/corporateApproval.controller.js";
 
 import {
     getCorporateTrips,
@@ -196,6 +202,24 @@ router.delete(
     protect,
     authorize(ROLES.CORPORATE_ADMIN),
     cancelInvitation
+);
+
+// BOOKING APPROVALS
+
+router.get(
+    "/approvals",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    getCorporateApprovals
+);
+
+router.patch(
+    "/approvals/:bookingId",
+    protect,
+    authorize(ROLES.CORPORATE_ADMIN),
+    reviewApprovalValidator,
+    validate,
+    reviewCorporateApproval
 );
 
 // TRIPS & REPORTS

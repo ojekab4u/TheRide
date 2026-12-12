@@ -160,6 +160,28 @@
     <li><code>DELETE /corporate/employees/:id</code> 🔐 — remove</li>
 </ul>
 
+<h3>Employee invitations</h3>
+<p>Invite an employee by email; the invitee accepts while logged in with an account whose email matches the invitation. Invitations expire after 7 days and the email goes through the normal email chain.</p>
+<table>
+    <tr><th style="width:44%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>POST /corporate/invitations</code> 🔐</td><td><code>{ "email": "employee@acme.com" }</code> → <code>201</code>; <code>409</code> if a pending invitation already exists</td></tr>
+    <tr><td><code>GET /corporate/invitations</code> 🔐</td><td>Optional <code>?status=PENDING</code> (PENDING | ACCEPTED | CANCELLED | EXPIRED)</td></tr>
+    <tr><td><code>DELETE /corporate/invitations/:id</code> 🔐</td><td>Cancel a pending invitation</td></tr>
+    <tr><td><code>POST /corporate/invitations/accept</code> 🔐</td><td>Any logged-in user: <code>{ "token": "…" }</code> from the invitation. The user's email must match; creates the CorporateEmployee link.</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "Invitation sent successfully.",
+  "data": {
+    "id": "…",
+    "corporateId": "…",
+    "email": "employee@acme.com",
+    "token": "6f1c…",
+    "status": "PENDING",
+    "expiresAt": "2026-12-19T08:00:00.000Z"
+  }
+}</pre>
+
 <h2>5. Bookings <span class="lock">🔐 — corporate booking flow</span></h2>
 <table>
     <tr><th style="width:40%">Endpoint</th><th>Notes</th></tr>
@@ -201,7 +223,61 @@
 <h2>7. Notifications 🔐</h2>
 <ul>
     <li><code>GET /notifications</code> · <code>PATCH /notifications/read-all</code> · <code>PATCH /notifications/:id/read</code> · <code>DELETE /notifications/:id</code></li>
+    <li><code>GET /notifications/preferences</code> · <code>PATCH /notifications/preferences</code></li>
 </ul>
+<h3>Notification preferences</h3>
+<pre>PATCH /notifications/preferences
+{ "bookingUpdates": true, "rideUpdates": false, "paymentUpdates": true,
+  "systemUpdates": true, "corporateUpdates": true, "promotions": false,
+  "emailEnabled": true, "pushEnabled": true }</pre>
+<p>All fields optional booleans (default <code>true</code>). Stored now; enforcement is opt-in with the <code>ENFORCE_NOTIFICATION_PREFERENCES</code> server flag.</p>
+
+<h2>8. Trips &amp; reports</h2>
+<table>
+    <tr><th style="width:40%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>GET /corporate/trips</code> 🔐</td><td>Bookings by company employees. Query: <code>status</code>, <code>employeeId</code>, <code>from</code>, <code>to</code> (ride departure), <code>search</code> (booking ref), <code>page</code>, <code>limit</code></td></tr>
+    <tr><td><code>GET /corporate/trips/:id</code> 🔐</td><td>Booking detail with ride, employee and payment</td></tr>
+    <tr><td><code>GET /corporate/reports/summary</code> 🔐</td><td>Spend/trip aggregates. Optional <code>?months=6</code> (1–24)</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "Corporate report generated successfully.",
+  "data": {
+    "summary": {
+      "totalEmployees": 1, "activeEmployees": 1,
+      "totalBookings": 4, "totalTrips": 1,
+      "totalSpend": 1200, "averageFare": 1200
+    },
+    "spendByMonth": [ { "month": "2026-07", "amount": 0, "trips": 0 },
+                      { "month": "2026-12", "amount": 1200, "trips": 1 } ],
+    "topRoutes": [ { "route": "Lekki Phase 1, Lagos → Victoria Island, Lagos",
+                     "trips": 1, "amount": 1200 } ],
+    "spendByDepartment": [ { "department": "QA", "employees": 1,
+                             "trips": 1, "amount": 1200 } ]
+  }
+}</pre>
+
+<h2>9. Booking approvals</h2>
+<p>Approval state is stored per booking; bookings with no decision yet appear as <code>PENDING</code>.</p>
+<table>
+    <tr><th style="width:40%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>GET /corporate/approvals</code> 🔐</td><td>Query: <code>status</code> (<code>PENDING</code> | <code>APPROVED</code> | <code>DECLINED</code>), <code>employeeId</code>, <code>page</code>, <code>limit</code></td></tr>
+    <tr><td><code>PATCH /corporate/approvals/:bookingId</code> 🔐</td><td><code>{ "status": "APPROVED", "note": "Approved for commute" }</code></td></tr>
+</table>
+<pre>{
+  "bookingId": "…",
+  "bookingReference": "ECR-…",
+  "bookingStatus": "PENDING",
+  "seats": 1,
+  "fare": 1200,
+  "travelDate": "2026-11-21",
+  "route": { "from": "Lekki Phase 1, Lagos", "to": "Victoria Island, Lagos",
+             "departureTime": "2026-11-21T07:30:00.000Z" },
+  "employee": { "id": "…", "firstName": "Tola", "lastName": "Adeyemi",
+                "email": "tola@acme.com" },
+  "approval": { "status": "PENDING", "note": null, "reviewedAt": null }
+}</pre>
+<div class="note">Approval is currently informational for the corporate portal; it does not block the ride.</div>
 
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 422 validation · 4xx client · 5xx server</pre>

@@ -24,6 +24,7 @@ import Conversation from "./conversation.model.js";
 import Message from "./message.model.js";
 import NotificationPreference from "./notificationPreference.model.js";
 import CorporateInvitation from "./corporateInvitation.model.js";
+import CorporateBookingApproval from "./corporateBookingApproval.model.js";
 
 
 // USER RELATIONSHIPS
@@ -313,4 +314,5 @@ export {
     Message,
     NotificationPreference,
     CorporateInvitation,
+    CorporateBookingApproval,
 };

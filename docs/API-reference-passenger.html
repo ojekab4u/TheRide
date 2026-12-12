@@ -246,8 +246,38 @@
 <h2>8. Notifications</h2>
 <ul>
     <li><code>GET /notifications</code> · <code>PATCH /notifications/read-all</code> · <code>PATCH /notifications/:id/read</code> · <code>DELETE /notifications/:id</code></li>
+    <li><code>GET /notifications/preferences</code> · <code>PATCH /notifications/preferences</code></li>
 </ul>
+<h3>Notification preferences</h3>
+<pre>PATCH /notifications/preferences
+{ "bookingUpdates": true, "rideUpdates": false, "paymentUpdates": true,
+  "systemUpdates": true, "corporateUpdates": true, "promotions": false,
+  "emailEnabled": true, "pushEnabled": true }</pre>
+<p>All fields optional booleans (default <code>true</code>). They are stored now; enforcement is opt-in with the <code>ENFORCE_NOTIFICATION_PREFERENCES</code> server flag.</p>
 <div class="note">Booking decisions, driver arrival, ride start, expiry and payment movements all arrive here.</div>
+
+<h2>9. Chat <span class="lock">PASSENGER ↔ DRIVER</span></h2>
+<table>
+    <tr><th style="width:44%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>POST /conversations</code></td><td><code>{ "otherUserId": "…", "rideId": "…", "bookingId": "…" }</code> (ride/booking optional). Reuses the existing thread for the pair + ride: <code>201</code> created, <code>200</code> already exists.</td></tr>
+    <tr><td><code>GET /conversations</code></td><td>My threads with <code>otherUser</code>, <code>lastMessageAt</code> and <code>unreadCount</code></td></tr>
+    <tr><td><code>GET /conversations/:id/messages</code></td><td>Newest first; <code>?limit=20&amp;offset=0</code></td></tr>
+    <tr><td><code>POST /conversations/:id/messages</code></td><td><code>{ "body": "I'll be at the pickup point" }</code> (1–2000 chars)</td></tr>
+    <tr><td><code>PATCH /conversations/:id/read</code></td><td>Marks the other side's messages as read</td></tr>
+</table>
+<div class="note">Only the two participants can access a thread; anyone else gets <code>404</code>. REST chat for now (no websocket).</div>
+
+<h2>10. Reports &amp; saved locations</h2>
+<h3><span class="method">POST</span>/reports</h3>
+<pre>{ "reportedUserId": "…", "rideId": "…", "bookingId": "…", "reason": "NO_SHOW", "details": "…" }</pre>
+<p><code>reportedUserId</code> and <code>reason</code> are required. Reasons: <code>NO_PAYMENT</code> <code>NO_SHOW</code> <code>WRONG_LOCATION</code> <code>CHANGE_OF_PLANS</code> <code>HARASSMENT</code> <code>OTHER</code>. <code>GET /reports/me</code> lists your own reports.</p>
+<h3>Saved locations</h3>
+<ul>
+    <li><code>GET /saved-locations</code></li>
+    <li><code>POST /saved-locations</code> <code>{ "label": "Home", "address": "12 Admiralty Way, Lekki", "latitude": 6.4478, "longitude": 3.4723 }</code></li>
+    <li><code>PATCH /saved-locations/:id</code> · <code>DELETE /saved-locations/:id</code></li>
+</ul>
+<p>Max 20 per user; re-using a label updates that entry.</p>
 
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 422 validation · 4xx client · 5xx server</pre>

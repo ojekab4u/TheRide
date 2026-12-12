@@ -89,3 +89,22 @@ export const acceptInvitationValidator = [
         .withMessage("Invitation token is required."),
 
 ];
+
+export const reviewApprovalValidator = [
+
+    body("status")
+        .trim()
+        .toUpperCase()
+        .isIn([
+            "APPROVED",
+            "DECLINED",
+        ])
+        .withMessage("Status must be APPROVED or DECLINED."),
+
+    body("note")
+        .optional()
+        .trim()
+        .isLength({ max: 500 })
+        .withMessage("Note must be at most 500 characters."),
+
+];
