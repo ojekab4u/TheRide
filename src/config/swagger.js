@@ -977,6 +977,27 @@ const swaggerSpec = {
                 },
             },
         },
+        "/users/avatar": {
+            post: {
+                tags: ["Users"],
+                summary: "Upload my avatar (multipart/form-data)",
+                description:
+                    "The image is stored on Cloudinary and its URL saved to profilePicture.",
+                security: bearer,
+                requestBody: formBody(
+                    {
+                        avatar: fileField,
+                    },
+                    ["avatar"]
+                ),
+                responses: {
+                    200: { description: "Avatar updated; profilePicture returned." },
+                    400: { description: "Avatar image is required." },
+                    ...authErrors,
+                    ...notFound,
+                },
+            },
+        },
 
         // -------- RIDES --------
         "/rides": {

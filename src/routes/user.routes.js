@@ -6,7 +6,10 @@ import validate from "../middlewares/validate.middleware.js";
 import {
     getMyProfile,
     updateMyProfile,
+    updateMyAvatar,
 } from "../controllers/user.controller.js";
+
+import upload from "../middlewares/upload.middleware.js";
 
 import {
     updateProfileValidator,
@@ -26,6 +29,13 @@ router.patch(
     updateProfileValidator,
     validate,
     updateMyProfile
+);
+
+router.post(
+    "/avatar",
+    protect,
+    upload.single("avatar"),
+    updateMyAvatar
 );
 
 export default router;

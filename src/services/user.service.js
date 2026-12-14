@@ -1,6 +1,7 @@
 import User from "../models/user.model.js";
 import AppError from "../errors/AppError.js";
 import { MESSAGES } from "../constants/messages.js";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
 export const getProfile = async (userId) => {
 
@@ -53,4 +54,39 @@ export const updateProfile = async (
     });
 
     return user;
+};
+
+export const updateAvatar = async (
+    userId,
+    filePath
+) => {
+
+    if (!filePath) {
+        throw new AppError(
+            "Avatar image is required.",
+            400
+        );
+    }
+
+    const user = await User.findByPk(userId);
+
+    if (!user) {
+        throw new AppError(
+            MESSAGES.USER_NOT_FOUND,
+            404
+        );
+    }
+
+    const avatarUrl = await uploadToCloudinary(
+        filePath,
+        "EcoRide/Avatars"
+    );
+
+    user.profilePicture = avatarUrl;
+
+    await user.save();
+
+    return {
+        profilePicture: user.profilePicture,
+    };
 };

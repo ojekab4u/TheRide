@@ -128,6 +128,9 @@
 <h3><span class="method">POST</span>/passengers/emergency-contact</h3>
 <pre>{ "fullName": "Chidi Nwosu", "phoneNumber": "08099998888", "relationship": "Brother" }</pre>
 
+<h3>Profile photo</h3>
+<p><code>POST /users/avatar</code> 🔐 (multipart/form-data, field <code>avatar</code>) uploads the image to Cloudinary and saves it as <code>profilePicture</code>. Also <code>GET /users/profile</code> · <code>PATCH /users/profile</code>.</p>
+
 <h2>3. Passenger documents <span class="lock">— multipart/form-data — required before the dashboard</span></h2>
 <table>
     <tr><th style="width:40%">Endpoint</th><th>Notes</th></tr>

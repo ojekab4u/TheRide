@@ -3,6 +3,7 @@ import User from "../models/user.model.js"
 import {
     getProfile,
     updateProfile,
+    updateAvatar,
 } from "../services/user.service.js";
 
 import { successResponse } from "../utils/response.js";
@@ -72,6 +73,34 @@ export const updateMyProfile = async (
             200,
             MESSAGES.PROFILE_UPDATED,
             user
+        );
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+export const updateMyAvatar = async (
+    req,
+    res,
+    next
+) => {
+
+    try {
+
+        const result = await updateAvatar(
+            req.user.id,
+            req.file?.path
+        );
+
+        return successResponse(
+            res,
+            200,
+            "Avatar updated successfully.",
+            result
         );
 
     } catch (error) {

@@ -193,6 +193,9 @@ POST /auth/reset-password/9f2c… { "newPassword": "N3wPassw0rd!", "confirmPassw
   "preferredVehicleType": "SUV"
 }</pre>
 
+<h3>Profile photo</h3>
+<p><code>POST /users/avatar</code> 🔐 (multipart/form-data, field <code>avatar</code>) uploads the image to Cloudinary and saves it as <code>profilePicture</code>. Also <code>GET /users/profile</code> · <code>PATCH /users/profile</code>.</p>
+
 <h2>4. Vehicles</h2>
 
 <h3><span class="method">POST</span>/vehicles <span class="lock">DRIVER — multipart/form-data</span></h3>

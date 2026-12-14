@@ -125,6 +125,9 @@
 <h3><span class="method get">GET</span>/corporate/dashboard <span class="lock">🔐</span></h3>
 <pre>{ "success": true, "message": "…", "data": { "…": "…" } }</pre>
 
+<h3>Profile photo</h3>
+<p><code>POST /users/avatar</code> 🔐 (multipart/form-data, field <code>avatar</code>) uploads the image to Cloudinary and saves it as <code>profilePicture</code>. Also <code>GET /users/profile</code> · <code>PATCH /users/profile</code>.</p>
+
 <h2>3. Company documents <span class="lock">— multipart/form-data</span></h2>
 <table>
     <tr><th style="width:30%">File field</th><th>Document</th></tr>
