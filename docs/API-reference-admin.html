@@ -189,6 +189,10 @@
 </table>
 <p>User-facing endpoints: <code>GET /legal-documents</code> (public, active document per type) · <code>POST /legal-documents/:id/accept</code> · <code>GET /legal-documents/me/acceptances</code> (any authenticated role).</p>
 
+<h3>Security (2FA &amp; biometrics)</h3>
+<p>Shared across all roles: <code>GET /security</code> · <code>POST /security/2fa/setup</code> · <code>POST /security/2fa/enable</code> · <code>POST /security/2fa/disable</code> · <code>POST /security/2fa/verify-login</code> · <code>PATCH /security/biometrics</code> (all 🔐 except <code>verify-login</code>, which uses the <code>challengeToken</code> from login).</p>
+<div class="note">Login is unchanged unless 2FA is enabled: then <code>POST /auth/login</code> returns <code>{ "requiresTwoFactor": true, "challengeToken": "…" }</code> instead of a token.</div>
+
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 403 non-admin token · 404 unknown id · 422 validation</pre>
 

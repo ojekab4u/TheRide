@@ -143,6 +143,7 @@ const swaggerSpec = {
         { name: "Chat", description: "In-ride conversations. REST endpoints are documented here; realtime uses Socket.IO events at the API origin: conversation:join, message:send, message:new, conversation:read." },
         { name: "Admin Settings", description: "Platform settings sections and system status" },
         { name: "Legal Documents", description: "Terms, privacy and other legal documents plus user acceptance" },
+        { name: "Security", description: "Two-factor authentication (TOTP) and biometrics preference" },
         { name: "Test", description: "Diagnostic upload and email routes" },
     ],
     components: {
@@ -3309,6 +3310,106 @@ const swaggerSpec = {
                     400: { description: "Validation failed" },
                     ...authErrors,
                     404: { description: "Document not found" },
+                },
+            },
+        },
+
+        // -------- SECURITY (2FA & BIOMETRICS) --------
+        "/security": {
+            get: {
+                tags: ["Security"],
+                summary: "My security settings",
+                security: bearer,
+                responses: {
+                    200: { description: "{ twoFactorEnabled, biometricsEnabled }" },
+                    ...authErrors,
+                },
+            },
+        },
+        "/security/2fa/setup": {
+            post: {
+                tags: ["Security"],
+                summary: "Start 2FA setup (returns secret + otpauth URL)",
+                security: bearer,
+                responses: {
+                    200: { description: "Setup started" },
+                    ...authErrors,
+                    400: { description: "2FA already enabled" },
+                },
+            },
+        },
+        "/security/2fa/enable": {
+            post: {
+                tags: ["Security"],
+                summary: "Confirm 2FA with a code from the authenticator app",
+                security: bearer,
+                requestBody: jsonBody({
+                    type: "object",
+                    required: ["code"],
+                    properties: {
+                        code: { type: "string", pattern: "^\\d{6}$" },
+                    },
+                }),
+                responses: {
+                    200: { description: "2FA enabled" },
+                    ...validationErrors,
+                    ...authErrors,
+                    400: { description: "Invalid code or setup not started" },
+                },
+            },
+        },
+        "/security/2fa/disable": {
+            post: {
+                tags: ["Security"],
+                summary: "Disable 2FA (password required)",
+                security: bearer,
+                requestBody: jsonBody({
+                    type: "object",
+                    required: ["password"],
+                    properties: { password: { type: "string" } },
+                }),
+                responses: {
+                    200: { description: "2FA disabled" },
+                    ...validationErrors,
+                    ...authErrors,
+                },
+            },
+        },
+        "/security/2fa/verify-login": {
+            post: {
+                tags: ["Security"],
+                summary: "Second login step when 2FA is enabled",
+                description:
+                    "POST /auth/login returns { requiresTwoFactor: true, challengeToken } instead of a token when 2FA is enabled for the account.",
+                requestBody: jsonBody({
+                    type: "object",
+                    required: ["challengeToken", "code"],
+                    properties: {
+                        challengeToken: { type: "string" },
+                        code: { type: "string", pattern: "^\\d{6}$" },
+                    },
+                }),
+                responses: {
+                    200: { description: "Login token + user payload" },
+                    ...validationErrors,
+                    401: { description: "Invalid or expired challenge/code" },
+                },
+            },
+        },
+        "/security/biometrics": {
+            patch: {
+                tags: ["Security"],
+                summary: "Biometrics opt-in preference",
+                security: bearer,
+                requestBody: jsonBody({
+                    type: "object",
+                    required: ["enabled"],
+                    properties: { enabled: { type: "boolean" } },
+                }),
+                responses: {
+                    200: { description: "Preference updated" },
+                    ...validationErrors,
+                    ...authErrors,
                 },
             },
         },

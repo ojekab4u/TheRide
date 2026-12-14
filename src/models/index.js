@@ -28,6 +28,7 @@ import CorporateBookingApproval from "./corporateBookingApproval.model.js";
 import PlatformSetting from "./platformSetting.model.js";
 import LegalDocument from "./legalDocument.model.js";
 import UserLegalAcceptance from "./userLegalAcceptance.model.js";
+import UserSecurity from "./userSecurity.model.js";
 
 
 // USER RELATIONSHIPS
@@ -340,4 +341,5 @@ export {
     PlatformSetting,
     LegalDocument,
     UserLegalAcceptance,
+    UserSecurity,
 };

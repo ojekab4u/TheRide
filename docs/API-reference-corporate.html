@@ -295,6 +295,18 @@
   }
 }</pre>
 
+<h2>11. Security (2FA &amp; biometrics)</h2>
+<table>
+    <tr><th style="width:44%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>GET /security</code> 🔐</td><td><code>{ "twoFactorEnabled": false, "biometricsEnabled": false }</code></td></tr>
+    <tr><td><code>POST /security/2fa/setup</code> 🔐</td><td>Returns <code>{ secret, otpauthUrl }</code> for the authenticator app (not enabled yet)</td></tr>
+    <tr><td><code>POST /security/2fa/enable</code> 🔐</td><td><code>{ "code": "123456" }</code> from the app</td></tr>
+    <tr><td><code>POST /security/2fa/disable</code> 🔐</td><td><code>{ "password": "…" }</code></td></tr>
+    <tr><td><code>POST /security/2fa/verify-login</code></td><td>Second login step: <code>{ "challengeToken": "…", "code": "123456" }</code></td></tr>
+    <tr><td><code>PATCH /security/biometrics</code> 🔐</td><td><code>{ "enabled": true }</code> (the device biometric prompt stays client-side)</td></tr>
+</table>
+<div class="note">Login is unchanged unless 2FA is enabled: then <code>POST /auth/login</code> returns <code>{ "requiresTwoFactor": true, "challengeToken": "…" }</code> instead of a token, and <code>/security/2fa/verify-login</code> returns the normal login response.</div>
+
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 422 validation · 4xx client · 5xx server</pre>
 

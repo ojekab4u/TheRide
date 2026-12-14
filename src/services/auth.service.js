@@ -21,6 +21,8 @@ import DriverDocument from "../models/driverDocument.model.js";
 import PassengerProfile from "../models/passengerProfile.model.js";
 import PassengerDocument from "../models/passengerDocument.model.js";
 import Vehicle from "../models/vehicle.model.js";
+import UserSecurity from "../models/userSecurity.model.js";
+import { createTwoFactorChallengeToken } from "../utils/twoFactorChallenge.js";
 
 export const registerUser = async (userData) => {
     const {
@@ -227,6 +229,25 @@ export const loginUser = async (userData) => {
     );
   }
 
+  // Two-factor challenge: only for users who enabled it.
+  const security = await UserSecurity.findOne({
+    where: { userId: user.id },
+  });
+
+  if (security?.twoFactorEnabled) {
+    return {
+      success: true,
+      requiresTwoFactor: true,
+      message: "Enter the 6-digit code from your authenticator app.",
+      challengeToken: createTwoFactorChallengeToken(user.id),
+    };
+  }
+
+  return issueLoginResponse(user);
+};
+
+// Shared by password login and the 2FA verification step.
+export const issueLoginResponse = async (user) => {
   // Update last login
   user.lastLogin = new Date();
 
