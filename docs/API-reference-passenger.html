@@ -293,6 +293,22 @@ const socket = io("https://ecoride-backend-0ll4.onrender.com", {
 </ul>
 <p>Max 20 per user; re-using a label updates that entry.</p>
 
+<h2>11. Legal documents</h2>
+<ul>
+    <li><code>GET /legal-documents</code> (public) — the current active Terms / Privacy / etc. with content</li>
+    <li><code>POST /legal-documents/:id/accept</code> 🔐 — accept the active version (idempotent); rejects inactive versions with <code>400</code></li>
+    <li><code>GET /legal-documents/me/acceptances</code> 🔐 — what I have accepted</li>
+</ul>
+<pre>POST /legal-documents/:id/accept
+{
+  "success": true,
+  "message": "Document accepted successfully.",
+  "data": {
+    "document": { "id": "…", "type": "TERMS", "version": "1.1", "title": "Terms of Service" },
+    "acceptedAt": "2026-12-14T08:00:00.000Z"
+  }
+}</pre>
+
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 422 validation · 4xx client · 5xx server</pre>
 

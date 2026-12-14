@@ -151,6 +151,44 @@
 }</pre>
 <div class="note">Inspection statuses are <code>PENDING</code> / <code>PASSED</code> / <code>FAILED</code>; the queue maps <code>APPROVED</code> → <code>PASSED</code> and <code>REJECTED</code> → <code>FAILED</code> when filtering by status.</div>
 
+<h3><span class="method get">GET</span>/admin/settings &nbsp;·&nbsp; /admin/settings/:section</h3>
+<p>Platform settings grouped by section: <code>GENERAL</code> <code>SECURITY</code> <code>NOTIFICATION</code> <code>PAYMENT</code> <code>RIDERS_DRIVERS</code> <code>APP</code> <code>INTEGRATION</code> <code>SYSTEM</code>.</p>
+<pre>PATCH /admin/settings/GENERAL
+{
+  "values": {                       // required object, primitives only, max 50 keys
+    "companyName": "TheRide",
+    "supportEmail": "support@theride.com",
+    "maintenanceMode": false
+  }
+}</pre>
+<pre>{
+  "success": true,
+  "message": "Platform settings updated successfully.",
+  "data": { "companyName": "TheRide", "supportEmail": "support@theride.com", "maintenanceMode": false }
+}</pre>
+<div class="note">Values are stored as JSON primitives; unknown keys are allowed, keys must match <code>[A-Za-z][A-Za-z0-9_.]</code>.</div>
+
+<h3><span class="method get">GET</span>/admin/system/status</h3>
+<pre>{
+  "platformStatus": "UP",
+  "serverUptimeSeconds": 3600,
+  "databaseStatus": "CONNECTED",
+  "nodeVersion": "v22.x",
+  "environment": "production",
+  "timestamp": "2026-12-14T08:00:00.000Z"
+}</pre>
+<div class="note">Backup/log/maintenance data from the Settings design is not tracked yet, so it is not returned.</div>
+
+<h3>Legal documents (admin)</h3>
+<table>
+    <tr><th style="width:40%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>POST /admin/legal-documents</code></td><td><code>{ "type": "TERMS", "version": "1.1", "title": "Terms of Service", "content": "&lt;h1&gt;…&lt;/h1&gt;", "effectiveAt": "2026-12-14T08:00:00Z", "isActive": true }</code> — activating deactivates the previous active version of that type</td></tr>
+    <tr><td><code>GET /admin/legal-documents</code></td><td>Optional <code>?type=TERMS&amp;active=true</code> (content excluded)</td></tr>
+    <tr><td><code>GET /admin/legal-documents/:id</code></td><td>Full document with content</td></tr>
+    <tr><td><code>PATCH /admin/legal-documents/:id</code></td><td>Update <code>version</code>, <code>title</code>, <code>content</code>, <code>effectiveAt</code> or <code>isActive</code></td></tr>
+</table>
+<p>User-facing endpoints: <code>GET /legal-documents</code> (public, active document per type) · <code>POST /legal-documents/:id/accept</code> · <code>GET /legal-documents/me/acceptances</code> (any authenticated role).</p>
+
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 403 non-admin token · 404 unknown id · 422 validation</pre>
 

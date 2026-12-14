@@ -141,6 +141,8 @@ const swaggerSpec = {
         { name: "Reports", description: "User reports" },
         { name: "Saved Locations", description: "Saved places" },
         { name: "Chat", description: "In-ride conversations. REST endpoints are documented here; realtime uses Socket.IO events at the API origin: conversation:join, message:send, message:new, conversation:read." },
+        { name: "Admin Settings", description: "Platform settings sections and system status" },
+        { name: "Legal Documents", description: "Terms, privacy and other legal documents plus user acceptance" },
         { name: "Test", description: "Diagnostic upload and email routes" },
     ],
     components: {
@@ -3096,6 +3098,217 @@ const swaggerSpec = {
                     200: { description: "Test email sent." },
                     400: { description: "Email is required." },
                     500: { description: "Email provider error." },
+                },
+            },
+        },
+
+        // -------- ADMIN SETTINGS & SYSTEM --------
+        "/admin/settings": {
+            get: {
+                tags: ["Admin Settings"],
+                summary: "All platform settings grouped by section",
+                security: bearer,
+                responses: {
+                    200: { description: "Settings grouped by section" },
+                    ...authErrors,
+                },
+            },
+        },
+        "/admin/settings/{section}": {
+            get: {
+                tags: ["Admin Settings"],
+                summary: "One settings section",
+                security: bearer,
+                parameters: [
+                    {
+                        name: "section",
+                        in: "path",
+                        required: true,
+                        schema: {
+                            type: "string",
+                            enum: [
+                                "GENERAL",
+                                "SECURITY",
+                                "NOTIFICATION",
+                                "PAYMENT",
+                                "RIDERS_DRIVERS",
+                                "APP",
+                                "INTEGRATION",
+                                "SYSTEM",
+                            ],
+                        },
+                    },
+                ],
+                responses: {
+                    200: { description: "Section settings" },
+                    400: { description: "Unknown section" },
+                    ...authErrors,
+                },
+            },
+            patch: {
+                tags: ["Admin Settings"],
+                summary: "Upsert settings in a section",
+                description:
+                    "Each key is a primitive value (string, number or boolean); at most 50 keys per request.",
+                security: bearer,
+                parameters: [
+                    {
+                        name: "section",
+                        in: "path",
+                        required: true,
+                        schema: { type: "string" },
+                    },
+                ],
+                requestBody: jsonBody({
+                    type: "object",
+                    required: ["values"],
+                    properties: {
+                        values: {
+                            type: "object",
+                            additionalProperties: {
+                                oneOf: [
+                                    { type: "string" },
+                                    { type: "number" },
+                                    { type: "boolean" },
+                                ],
+                            },
+                            example: {
+                                companyName: "TheRide",
+                                supportEmail: "support@theride.com",
+                                maintenanceMode: false,
+                            },
+                        },
+                    },
+                }),
+                responses: {
+                    200: { description: "Updated section settings" },
+                    400: { description: "Validation failed" },
+                    ...authErrors,
+                },
+            },
+        },
+        "/admin/system/status": {
+            get: {
+                tags: ["Admin Settings"],
+                summary: "System status (uptime, database, environment)",
+                security: bearer,
+                responses: {
+                    200: { description: "System status" },
+                    ...authErrors,
+                },
+            },
+        },
+
+        // -------- LEGAL DOCUMENTS --------
+        "/legal-documents": {
+            get: {
+                tags: ["Legal Documents"],
+                summary: "Current active legal document per type (public)",
+                responses: {
+                    200: { description: "Active documents with content" },
+                },
+            },
+        },
+        "/legal-documents/me/acceptances": {
+            get: {
+                tags: ["Legal Documents"],
+                summary: "My accepted documents",
+                security: bearer,
+                responses: {
+                    200: { description: "Acceptances with document summary" },
+                    ...authErrors,
+                },
+            },
+        },
+        "/legal-documents/{id}/accept": {
+            post: {
+                tags: ["Legal Documents"],
+                summary: "Accept the active version of a document",
+                security: bearer,
+                parameters: [pathId()],
+                responses: {
+                    200: { description: "Document accepted (idempotent)" },
+                    ...authErrors,
+                    400: { description: "Document is not active" },
+                    404: { description: "Document not found" },
+                },
+            },
+        },
+        "/admin/legal-documents": {
+            post: {
+                tags: ["Legal Documents"],
+                summary: "Create a legal document version",
+                description:
+                    "Creating an active document deactivates previous active versions of the same type.",
+                security: bearer,
+                requestBody: jsonBody({
+                    type: "object",
+                    required: ["type", "version", "title", "content"],
+                    properties: {
+                        type: {
+                            type: "string",
+                            example: "TERMS",
+                            description: "Uppercase letters/underscores",
+                        },
+                        version: { type: "string", example: "1.1" },
+                        title: { type: "string", example: "Terms of Service" },
+                        content: { type: "string", description: "HTML body" },
+                        effectiveAt: { type: "string", format: "date-time" },
+                        isActive: { type: "boolean", default: true },
+                    },
+                }),
+                responses: {
+                    201: { description: "Document created" },
+                    400: { description: "Validation failed" },
+                    ...authErrors,
+                },
+            },
+            get: {
+                tags: ["Legal Documents"],
+                summary: "List legal documents (admin, without content)",
+                security: bearer,
+                parameters: [
+                    q("type", "Filter by type"),
+                    q("active", "true | false"),
+                ],
+                responses: {
+                    200: { description: "Documents" },
+                    ...authErrors,
+                },
+            },
+        },
+        "/admin/legal-documents/{id}": {
+            get: {
+                tags: ["Legal Documents"],
+                summary: "Legal document detail with content (admin)",
+                security: bearer,
+                parameters: [pathId()],
+                responses: {
+                    200: { description: "Document" },
+                    ...authErrors,
+                    404: { description: "Document not found" },
+                },
+            },
+            patch: {
+                tags: ["Legal Documents"],
+                summary: "Update or (de)activate a legal document",
+                security: bearer,
+                parameters: [pathId()],
+                requestBody: jsonBody({
+                    type: "object",
+                    properties: {
+                        version: { type: "string" },
+                        title: { type: "string" },
+                        content: { type: "string" },
+                        effectiveAt: { type: "string", format: "date-time" },
+                        isActive: { type: "boolean" },
+                    },
+                }),
+                responses: {
+                    200: { description: "Document updated" },
+                    400: { description: "Validation failed" },
+                    ...authErrors,
+                    404: { description: "Document not found" },
                 },
             },
         },

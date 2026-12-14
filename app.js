@@ -31,6 +31,7 @@ import earningRoutes from "./src/routes/earning.routes.js";
 import reportRoutes from "./src/routes/report.routes.js";
 import savedLocationRoutes from "./src/routes/savedLocation.routes.js";
 import chatRoutes from "./src/routes/chat.routes.js";
+import legalDocumentRoutes from "./src/routes/legalDocument.routes.js";
 import bankAccountRoutes from "./src/routes/bankAccount.routes.js";
 import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import corporateRoutes from "./src/routes/corporate.routes.js";
@@ -122,6 +123,7 @@ app.use("/api/v1/otp", otpRoutes);
 app.use("/api/v1/reports", reportRoutes);
 app.use("/api/v1/saved-locations", savedLocationRoutes);
 app.use("/api/v1/conversations", chatRoutes);
+app.use("/api/v1/legal-documents", legalDocumentRoutes);
 app.use(errorHandler);
 
 const server = createServer(app);

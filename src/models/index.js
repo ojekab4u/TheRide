@@ -25,6 +25,9 @@ import Message from "./message.model.js";
 import NotificationPreference from "./notificationPreference.model.js";
 import CorporateInvitation from "./corporateInvitation.model.js";
 import CorporateBookingApproval from "./corporateBookingApproval.model.js";
+import PlatformSetting from "./platformSetting.model.js";
+import LegalDocument from "./legalDocument.model.js";
+import UserLegalAcceptance from "./userLegalAcceptance.model.js";
 
 
 // USER RELATIONSHIPS
@@ -286,6 +289,25 @@ WalletTransaction.belongsTo(Wallet, {
 });
 
 
+// Legal Documents
+LegalDocument.hasMany(UserLegalAcceptance, {
+    foreignKey: "documentId",
+});
+
+UserLegalAcceptance.belongsTo(LegalDocument, {
+    foreignKey: "documentId",
+});
+
+User.hasMany(UserLegalAcceptance, {
+    foreignKey: "userId",
+    onDelete: "CASCADE",
+});
+
+UserLegalAcceptance.belongsTo(User, {
+    foreignKey: "userId",
+});
+
+
 
 export {
     User,
@@ -315,4 +337,7 @@ export {
     NotificationPreference,
     CorporateInvitation,
     CorporateBookingApproval,
+    PlatformSetting,
+    LegalDocument,
+    UserLegalAcceptance,
 };

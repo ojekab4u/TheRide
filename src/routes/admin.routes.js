@@ -53,6 +53,28 @@ import {
     getAdminVerifications,
 } from "../controllers/adminConsole.controller.js";
 
+import {
+    getPlatformSettings,
+    updatePlatformSettings,
+    getSystemStatus,
+} from "../controllers/adminSettings.controller.js";
+
+import {
+    createLegalDocument,
+    adminListLegalDocuments,
+    adminGetLegalDocument,
+    updateLegalDocument,
+} from "../controllers/legalDocument.controller.js";
+
+import {
+    updatePlatformSettingsValidator,
+} from "../validators/adminSettings.validator.js";
+
+import {
+    createLegalDocumentValidator,
+    updateLegalDocumentValidator,
+} from "../validators/legalDocument.validator.js";
+
 import {reviewInspectionValidator} from "../validators/vehicleInspection.validator.js"
 
 
@@ -250,6 +272,72 @@ router.get(
     protect,
     authorize(ROLES.PLATFORM_ADMIN),
     getAdminVerifications
+);
+
+// PLATFORM SETTINGS & SYSTEM
+
+router.get(
+    "/settings",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getPlatformSettings
+);
+
+router.get(
+    "/settings/:section",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getPlatformSettings
+);
+
+router.patch(
+    "/settings/:section",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    updatePlatformSettingsValidator,
+    validate,
+    updatePlatformSettings
+);
+
+router.get(
+    "/system/status",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    getSystemStatus
+);
+
+// LEGAL DOCUMENTS (admin management)
+
+router.post(
+    "/legal-documents",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    createLegalDocumentValidator,
+    validate,
+    createLegalDocument
+);
+
+router.get(
+    "/legal-documents",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    adminListLegalDocuments
+);
+
+router.get(
+    "/legal-documents/:id",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    adminGetLegalDocument
+);
+
+router.patch(
+    "/legal-documents/:id",
+    protect,
+    authorize(ROLES.PLATFORM_ADMIN),
+    updateLegalDocumentValidator,
+    validate,
+    updateLegalDocument
 );
 
 export default router;
