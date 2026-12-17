@@ -60,7 +60,12 @@ app.use(
 );
 
 
-app.use(express.json());
+app.use(express.json({
+    // Raw body is kept for webhook signature checks (Paystack).
+    verify: (req, res, buf) => {
+        req.rawBody = buf;
+    },
+}));
 app.use(express.urlencoded({ extended: true }));
 app.use(requestLogger);
 

@@ -223,6 +223,14 @@
 }</pre>
 <p>Debits immediately, records a <code>WITHDRAWAL</code> transaction ("Paid to {bank} ****last4") and sends a "Withdrawal Successful" notification. Minimum ₦100; errors: <code>400 "Insufficient wallet balance."</code>, <code>400 "Add a bank account first."</code> Transfers are simulated for now — a real payout gateway slots in behind the same endpoint later.</p>
 
+<h3>Paystack (real payments)</h3>
+<p>When <code>PAYSTACK_SECRET_KEY</code> is set, <code>POST /payments/initialize</code> also returns <code>authorizationUrl</code> + <code>accessCode</code>, the mock callback is disabled, and the wallet is credited by the webhook or by:</p>
+<pre>GET /payments/verify/:reference   🔐   (idempotent)</pre>
+<ul>
+    <li>Webhook: <code>POST /payments/webhook/paystack</code> (public; <code>x-paystack-signature</code> verified against the raw body)</li>
+    <li>Env: <code>PAYSTACK_SECRET_KEY</code>, optional <code>PAYSTACK_CALLBACK_URL</code></li>
+</ul>
+
 <h2>7. Notifications 🔐</h2>
 <ul>
     <li><code>GET /notifications</code> · <code>PATCH /notifications/read-all</code> · <code>PATCH /notifications/:id/read</code> · <code>DELETE /notifications/:id</code></li>

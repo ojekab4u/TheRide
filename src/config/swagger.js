@@ -1411,15 +1411,53 @@ const swaggerSpec = {
                 tags: ["Payments"],
                 summary: "Initialize a payment",
                 description:
-                    "Creates a PENDING payment with a generated reference. A callback (or the mock callback) marks it SUCCESS and credits the wallet.",
+                    "Creates a PENDING payment with a generated reference. When PAYSTACK_SECRET_KEY is set, the response also includes authorizationUrl and accessCode, and Paystack hosts the checkout. Otherwise a callback (or the mock callback) marks it SUCCESS and credits the wallet.",
                 security: bearer,
                 requestBody: jsonBody({
                     $ref: "#/components/schemas/PaymentInitializeRequest",
                 }),
                 responses: {
-                    201: { description: "Payment initialized; reference returned." },
+                    201: { description: "Payment initialized; reference (and Paystack authorizationUrl when configured) returned." },
                     400: { description: "Amount must be greater than zero." },
                     ...authErrors,
+                },
+            },
+        },
+        "/payments/verify/{reference}": {
+            get: {
+                tags: ["Payments"],
+                summary: "Verify a Paystack payment and credit the wallet",
+                description:
+                    "Idempotent. Requires Paystack to be configured; verifies with Paystack that the amount matches before crediting.",
+                security: bearer,
+                parameters: [
+                    pathParam("reference", "Payment reference."),
+                ],
+                responses: {
+                    200: { description: "Payment verified (or already successful)." },
+                    400: { description: "Paystack is not configured, not successful, or amount mismatch." },
+                    ...authErrors,
+                    ...notFound,
+                },
+            },
+        },
+        "/payments/webhook/paystack": {
+            post: {
+                tags: ["Payments"],
+                summary: "Paystack webhook (public)",
+                description:
+                    "Set this URL in the Paystack dashboard. The x-paystack-signature header is verified with HMAC-SHA512 against the raw body; charge.success is confirmed idempotently.",
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: { type: "object" },
+                        },
+                    },
+                },
+                responses: {
+                    200: { description: "Acknowledged." },
+                    401: { description: "Invalid signature or Paystack not configured." },
                 },
             },
         },

@@ -394,6 +394,14 @@ PATCH  /inspections/:vehicleId   (re-upload; resets status to PENDING)</pre>
 }</pre>
 <div class="note">Only completed bookings count. Tips, promotions and commission are not recorded in the data model yet, so they do not appear.</div>
 
+<h3>Paystack (real payments)</h3>
+<p>When <code>PAYSTACK_SECRET_KEY</code> is set, <code>POST /payments/initialize</code> also returns <code>authorizationUrl</code> + <code>accessCode</code>, the mock callback is disabled, and the wallet is credited by the webhook or by:</p>
+<pre>GET /payments/verify/:reference   🔐   (idempotent)</pre>
+<ul>
+    <li>Webhook: <code>POST /payments/webhook/paystack</code> (public; <code>x-paystack-signature</code> verified against the raw body)</li>
+    <li>Env: <code>PAYSTACK_SECRET_KEY</code>, optional <code>PAYSTACK_CALLBACK_URL</code></li>
+</ul>
+
 <h2>8. Notifications (token required)</h2>
 <ul>
     <li><code>GET /notifications</code> · <code>PATCH /notifications/read-all</code> · <code>PATCH /notifications/:id/read</code> · <code>DELETE /notifications/:id</code></li>

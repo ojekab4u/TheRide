@@ -8,9 +8,28 @@ import {
     mockPaymentCallback,
     refundPayment,
     getPaymentHistory,
+    paystackWebhook,
+    verifyPaystackPayment,
 } from "../controllers/payment.controller.js";
 
 const router = express.Router();
+
+// Paystack webhook: public, signature-verified in the controller.
+router.post(
+    "/webhook/paystack",
+    paystackWebhook
+);
+
+router.get(
+    "/verify/:reference",
+    protect,
+    authorize(
+    ROLES.PASSENGER,
+    ROLES.DRIVER,
+    ROLES.CORPORATE_ADMIN
+),
+    verifyPaystackPayment
+);
 
 router.post(
     "/initialize",
