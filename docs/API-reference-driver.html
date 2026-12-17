@@ -552,6 +552,16 @@ const socket = io("https://ecoride-backend-0ll4.onrender.com", {
 </table>
 <div class="note">Login is unchanged unless 2FA is enabled: then <code>POST /auth/login</code> returns <code>{ "requiresTwoFactor": true, "challengeToken": "…" }</code> instead of a token, and <code>/security/2fa/verify-login</code> returns the normal login response.</div>
 
+<h2>16. Maps helpers</h2>
+<table>
+    <tr><th style="width:42%">Endpoint</th><th>Notes</th></tr>
+    <tr><td><code>GET /maps/autocomplete?input=</code></td><td>Places autocomplete (Google suggestions with <code>placeId</code>)</td></tr>
+    <tr><td><code>GET /maps/place-details?placeId=</code></td><td>Resolves a suggestion to <code>{ placeId, name, address, latitude, longitude }</code></td></tr>
+    <tr><td><code>GET /maps/geocode?address=</code></td><td>Address → <code>{ address, latitude, longitude, placeId }</code> (Places Text Search)</td></tr>
+    <tr><td><code>GET /maps/route?originLat=&amp;originLng=&amp;destLat=&amp;destLng=</code></td><td><code>distanceMeters</code>, <code>durationSeconds</code>, <code>polyline</code>…</td></tr>
+</table>
+<div class="note">Maps endpoints are public and use <code>GOOGLE_MAPS_API_KEY</code>. <code>/maps/route</code> returns <code>502</code> with Google's message until billing is enabled and the Directions API is turned on for the key.</div>
+
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 422 validation · 4xx client · 5xx server</pre>
 

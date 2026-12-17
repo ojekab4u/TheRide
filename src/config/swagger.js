@@ -2919,6 +2919,68 @@ const swaggerSpec = {
                 },
             },
         },
+        "/maps/place-details": {
+            get: {
+                tags: ["Maps"],
+                summary: "Resolve a place_id (public)",
+                description:
+                    "Places API (New): returns name, formatted address and coordinates for an autocomplete suggestion.",
+                parameters: [
+                    {
+                        name: "placeId",
+                        in: "query",
+                        required: true,
+                        schema: { type: "string" },
+                    },
+                ],
+                responses: {
+                    200: { description: "{ placeId, name, address, latitude, longitude }" },
+                    400: { description: "placeId is required." },
+                    502: { description: "Places provider error." },
+                },
+            },
+        },
+        "/maps/geocode": {
+            get: {
+                tags: ["Maps"],
+                summary: "Address to coordinates (public)",
+                description:
+                    "Uses Places Text Search (no Geocoding API billing needed).",
+                parameters: [
+                    {
+                        name: "address",
+                        in: "query",
+                        required: true,
+                        schema: { type: "string" },
+                    },
+                ],
+                responses: {
+                    200: { description: "{ address, latitude, longitude, placeId }" },
+                    400: { description: "Address is required." },
+                    404: { description: "No location found." },
+                    502: { description: "Places provider error." },
+                },
+            },
+        },
+        "/maps/route": {
+            get: {
+                tags: ["Maps"],
+                summary: "Route distance, duration and polyline (public)",
+                description:
+                    "Uses the Google Directions API. Requires billing enabled on the Google Cloud project and the Directions API enabled for the key; otherwise Google's message is returned with 502.",
+                parameters: [
+                    { name: "originLat", in: "query", required: true, schema: { type: "number" } },
+                    { name: "originLng", in: "query", required: true, schema: { type: "number" } },
+                    { name: "destLat", in: "query", required: true, schema: { type: "number" } },
+                    { name: "destLng", in: "query", required: true, schema: { type: "number" } },
+                ],
+                responses: {
+                    200: { description: "{ distanceMeters, distanceText, durationSeconds, durationText, startAddress, endAddress, polyline }" },
+                    400: { description: "Validation failed." },
+                    502: { description: "Directions API not enabled / billing missing." },
+                },
+            },
+        },
 
         // -------- RATINGS --------
         "/ratings/driver/{id}": {
