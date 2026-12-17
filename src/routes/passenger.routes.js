@@ -11,6 +11,7 @@ import {
     getPassengerProfile,
     updatePassengerProfile,
     createEmergencyContact,
+    getPassengerStats,
 } from "../controllers/passenger.controller.js";
 
 import {
@@ -53,6 +54,13 @@ router.post(
     emergencyContactValidator,
     validate,
     createEmergencyContact
+);
+
+router.get(
+    "/stats",
+    protect,
+    authorize(ROLES.PASSENGER),
+    getPassengerStats
 );
 
 export default router;

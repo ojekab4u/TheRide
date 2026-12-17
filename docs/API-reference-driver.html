@@ -193,6 +193,15 @@ POST /auth/reset-password/9f2c… { "newPassword": "N3wPassw0rd!", "confirmPassw
   "preferredVehicleType": "SUV"
 }</pre>
 
+<h3><span class="method get">GET</span>/drivers/stats</h3>
+<pre>{
+  "totalTrips": 1, "totalEarnings": 1200, "averagePerTrip": 1200,
+  "acceptanceRate": 100,
+  "rating": { "average": 4.8, "count": 12 },
+  "yearsOfExperience": 4, "totalVehicles": 1,
+  "memberSince": "2026-01-10T08:00:00.000Z"
+}</pre>
+
 <h3>Profile photo</h3>
 <p><code>POST /users/avatar</code> 🔐 (multipart/form-data, field <code>avatar</code>) uploads the image to Cloudinary and saves it as <code>profilePicture</code>. Also <code>GET /users/profile</code> · <code>PATCH /users/profile</code>.</p>
 

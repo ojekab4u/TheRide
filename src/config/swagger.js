@@ -1513,6 +1513,18 @@ const swaggerSpec = {
                 },
             },
         },
+        "/drivers/stats": {
+            get: {
+                tags: ["Drivers"],
+                summary: "Driver profile stats (trips, earnings, acceptance, rating)",
+                security: bearer,
+                responses: {
+                    200: { description: "Stats: totalTrips, totalEarnings, averagePerTrip, acceptanceRate, rating { average, count }, yearsOfExperience, totalVehicles, memberSince." },
+                    ...authErrors,
+                    ...notFound,
+                },
+            },
+        },
 
         // -------- PASSENGERS --------
         "/passengers/profile": {
@@ -1553,6 +1565,18 @@ const swaggerSpec = {
                 responses: {
                     200: { description: "Passenger profile updated." },
                     ...validationErrors,
+                    ...authErrors,
+                    ...notFound,
+                },
+            },
+        },
+        "/passengers/stats": {
+            get: {
+                tags: ["Passengers"],
+                summary: "Passenger profile stats (trips, spend, rating)",
+                security: bearer,
+                responses: {
+                    200: { description: "Stats: totalTrips, totalSpent, averagePerTrip, rating { average, count }, memberSince." },
                     ...authErrors,
                     ...notFound,
                 },

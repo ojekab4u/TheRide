@@ -8,6 +8,7 @@ import {
     createDriverProfile,
     getDriverProfile,
     updateDriverProfile,
+    getDriverStats,
 } from "../controllers/driver.controller.js";
 
 import {
@@ -41,6 +42,13 @@ router.patch(
     updateDriverProfileValidator,
     validate,
     updateDriverProfile
+);
+
+router.get(
+    "/stats",
+    protect,
+    authorize(ROLES.DRIVER),
+    getDriverStats
 );
 
 export default router;

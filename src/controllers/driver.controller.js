@@ -2,6 +2,7 @@ import {
     createDriverProfileService,
     getDriverProfileService,
     updateDriverProfileService,
+    getDriverStatsService,
 } from "../services/driver.service.js";
 
 import { successResponse } from "../utils/response.js";
@@ -64,6 +65,26 @@ export const updateDriverProfile = async (
             200,
             "Driver profile updated successfully.",
             driver
+        );
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getDriverStats = async (req, res, next) => {
+
+    try {
+
+        const stats = await getDriverStatsService(
+            req.user.id
+        );
+
+        return successResponse(
+            res,
+            200,
+            "Driver stats retrieved successfully.",
+            stats
         );
 
     } catch (error) {

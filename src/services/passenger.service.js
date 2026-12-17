@@ -297,3 +297,53 @@ export const createEmergencyContactService = async (
 
     return contact;
 };
+
+export const getPassengerStatsService = async (userId) => {
+    const user = await User.findByPk(userId);
+
+    if (!user) {
+        throw new AppError("User not found.", 404);
+    }
+
+    const bookings = await Booking.findAll({
+        where: { passengerId: userId },
+        attributes: ["id", "fare", "bookingStatus"],
+    });
+
+    const completed = bookings.filter(
+        (booking) => booking.bookingStatus === "COMPLETED"
+    );
+
+    const totalSpent = completed.reduce(
+        (sum, booking) => sum + Number(booking.fare || 0),
+        0
+    );
+
+    const ratings = await Rating.findAll({
+        where: {
+            revieweeId: userId,
+            passengerRating: { [Op.ne]: null },
+        },
+        attributes: ["passengerRating"],
+    });
+
+    const ratingAverage = ratings.length
+        ? ratings.reduce(
+              (sum, rating) => sum + Number(rating.passengerRating),
+              0
+          ) / ratings.length
+        : 0;
+
+    return {
+        totalTrips: completed.length,
+        totalSpent: Math.round(totalSpent * 100) / 100,
+        averagePerTrip: completed.length
+            ? Math.round((totalSpent / completed.length) * 100) / 100
+            : 0,
+        rating: {
+            average: Math.round(ratingAverage * 10) / 10,
+            count: ratings.length,
+        },
+        memberSince: user.createdAt,
+    };
+};

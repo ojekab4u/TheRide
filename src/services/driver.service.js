@@ -1,5 +1,5 @@
 
-import { Sequelize } from "sequelize";
+import { Sequelize, Op } from "sequelize";
 import { MESSAGES } from "../constants/messages.js";
 import User from "../models/user.model.js";
 import DriverProfile from "../models/driver.model.js";
@@ -7,6 +7,8 @@ import AppError from "../utils/AppError.js";
 import { ROLES } from "../constants/roles.js";
 import Booking from "../models/booking.model.js";
 import Rating from "../models/rating.model.js";
+import Ride from "../models/ride.model.js";
+import Vehicle from "../models/vehicle.model.js";
 
 export const createDriverProfileService = async (
     userId,
@@ -236,4 +238,95 @@ export const updateDriverProfileService = async (
     await driverProfile.update(allowedUpdates);
 
     return driverProfile;
+};
+
+export const getDriverStatsService = async (userId) => {
+    const user = await User.findByPk(userId);
+
+    if (!user) {
+        throw new AppError(MESSAGES.USER_NOT_FOUND, 404);
+    }
+
+    const driverProfile = await DriverProfile.findOne({
+        where: { userId },
+    });
+
+    if (!driverProfile) {
+        throw new AppError("Driver profile not found.", 404);
+    }
+
+    const bookings = await Booking.findAll({
+        attributes: ["id", "fare", "bookingStatus"],
+        include: [
+            {
+                model: Ride,
+                required: true,
+                attributes: ["id"],
+                include: [
+                    {
+                        model: Vehicle,
+                        required: true,
+                        where: { driverId: driverProfile.id },
+                        attributes: [],
+                    },
+                ],
+            },
+        ],
+    });
+
+    const completed = bookings.filter(
+        (booking) => booking.bookingStatus === "COMPLETED"
+    );
+
+    const totalEarnings = completed.reduce(
+        (sum, booking) => sum + Number(booking.fare || 0),
+        0
+    );
+
+    const decided = bookings.filter((booking) =>
+        ["ACCEPTED", "COMPLETED", "REJECTED"].includes(
+            booking.bookingStatus
+        )
+    );
+
+    const accepted = decided.filter((booking) =>
+        ["ACCEPTED", "COMPLETED"].includes(booking.bookingStatus)
+    );
+
+    const ratings = await Rating.findAll({
+        where: {
+            revieweeId: userId,
+            driverRating: { [Op.ne]: null },
+        },
+        attributes: ["driverRating"],
+    });
+
+    const ratingAverage = ratings.length
+        ? ratings.reduce(
+              (sum, rating) => sum + Number(rating.driverRating),
+              0
+          ) / ratings.length
+        : 0;
+
+    const totalVehicles = await Vehicle.count({
+        where: { driverId: driverProfile.id },
+    });
+
+    return {
+        totalTrips: completed.length,
+        totalEarnings: Math.round(totalEarnings * 100) / 100,
+        averagePerTrip: completed.length
+            ? Math.round((totalEarnings / completed.length) * 100) / 100
+            : 0,
+        acceptanceRate: decided.length
+            ? Math.round((accepted.length / decided.length) * 100)
+            : null,
+        rating: {
+            average: Math.round(ratingAverage * 10) / 10,
+            count: ratings.length,
+        },
+        yearsOfExperience: driverProfile.yearsOfExperience,
+        totalVehicles,
+        memberSince: user.createdAt,
+    };
 };

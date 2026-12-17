@@ -3,6 +3,7 @@ import {
     getPassengerProfileService,
     updatePassengerProfileService,
     createEmergencyContactService,
+    getPassengerStatsService,
 } from "../services/passenger.service.js";
 
 import { successResponse } from "../utils/response.js";
@@ -106,6 +107,31 @@ export const createEmergencyContact = async (
             201,
             "Emergency contact created successfully.",
             contact
+        );
+
+    } catch (error) {
+        next(error);
+    }
+
+};
+
+export const getPassengerStats = async (
+    req,
+    res,
+    next
+) => {
+
+    try {
+
+        const stats = await getPassengerStatsService(
+            req.user.id
+        );
+
+        return successResponse(
+            res,
+            200,
+            "Passenger stats retrieved successfully.",
+            stats
         );
 
     } catch (error) {

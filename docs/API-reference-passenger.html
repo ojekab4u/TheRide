@@ -128,6 +128,13 @@
 <h3><span class="method">POST</span>/passengers/emergency-contact</h3>
 <pre>{ "fullName": "Chidi Nwosu", "phoneNumber": "08099998888", "relationship": "Brother" }</pre>
 
+<h3><span class="method get">GET</span>/passengers/stats</h3>
+<pre>{
+  "totalTrips": 1, "totalSpent": 1200, "averagePerTrip": 1200,
+  "rating": { "average": 4.8, "count": 5 },
+  "memberSince": "2026-01-10T08:00:00.000Z"
+}</pre>
+
 <h3>Profile photo</h3>
 <p><code>POST /users/avatar</code> 🔐 (multipart/form-data, field <code>avatar</code>) uploads the image to Cloudinary and saves it as <code>profilePicture</code>. Also <code>GET /users/profile</code> · <code>PATCH /users/profile</code>.</p>
 
