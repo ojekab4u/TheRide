@@ -1,5 +1,5 @@
-import axios from "axios";
 import {
+    autocompleteService,
     placeDetailsService,
     geocodeService,
     routeService,
@@ -11,21 +11,14 @@ export const autocomplete = async (req, res, next) => {
 
         const { input } = req.query;
 
-        const response = await axios.post(
-            "https://places.googleapis.com/v1/places:autocomplete",
-            {
-                input
-            },
-            {
-                headers: {
-                    "X-Goog-Api-Key": process.env.GOOGLE_MAPS_API_KEY,
-                    "X-Goog-FieldMask": "*",
-                    "Content-Type": "application/json"
-                }
-            }
-        );
+        const result = await autocompleteService(input);
 
-        return res.json(response.data);
+        return successResponse(
+            res,
+            200,
+            "Places retrieved successfully.",
+            result
+        );
 
     } catch (error) {      
 

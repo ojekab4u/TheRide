@@ -555,12 +555,12 @@ const socket = io("https://ecoride-backend-0ll4.onrender.com", {
 <h2>16. Maps helpers</h2>
 <table>
     <tr><th style="width:42%">Endpoint</th><th>Notes</th></tr>
-    <tr><td><code>GET /maps/autocomplete?input=</code></td><td>Places autocomplete (Google suggestions with <code>placeId</code>)</td></tr>
+    <tr><td><code>GET /maps/autocomplete?input=</code></td><td>Normalized suggestions: <code>{ provider, suggestions: [{ placeId, name, address, latitude, longitude }] }</code></td></tr>
     <tr><td><code>GET /maps/place-details?placeId=</code></td><td>Resolves a suggestion to <code>{ placeId, name, address, latitude, longitude }</code></td></tr>
     <tr><td><code>GET /maps/geocode?address=</code></td><td>Address → <code>{ address, latitude, longitude, placeId }</code> (Places Text Search)</td></tr>
     <tr><td><code>GET /maps/route?originLat=&amp;originLng=&amp;destLat=&amp;destLng=</code></td><td><code>distanceMeters</code>, <code>durationSeconds</code>, <code>polyline</code>…</td></tr>
 </table>
-<div class="note">Maps endpoints are public and use <code>GOOGLE_MAPS_API_KEY</code>. <code>/maps/route</code> returns <code>502</code> with Google's message until billing is enabled and the Directions API is turned on for the key.</div>
+<div class="note">Provider switch: <code>MAPS_PROVIDER=google</code> (default, <code>GOOGLE_MAPS_API_KEY</code>) or <code>MAPS_PROVIDER=mapbox</code> (<code>MAPBOX_ACCESS_TOKEN</code>). <code>/maps/route</code> returns <code>502</code> with the provider's message until the Google Directions API has billing, or when the Mapbox token is missing/invalid.</div>
 
 <h2>Generic error shape</h2>
 <pre>{ "success": false, "message": "…" }   // 422 validation · 4xx client · 5xx server</pre>

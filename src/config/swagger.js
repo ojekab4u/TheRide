@@ -136,7 +136,7 @@ const swaggerSpec = {
         { name: "Admin Console", description: "Platform admin views" },
         { name: "Corporate Portal", description: "Corporate profile, employees, trips and reports" },
         { name: "Booking Approvals", description: "Corporate booking approvals" },
-        { name: "Maps", description: "Places autocomplete" },
+        { name: "Maps", description: "Places, geocoding and routing. MAPS_PROVIDER=google (default, GOOGLE_MAPS_API_KEY) or mapbox (MAPBOX_ACCESS_TOKEN)." },
         { name: "Ratings", description: "Driver and passenger ratings" },
         { name: "Reports", description: "User reports" },
         { name: "Saved Locations", description: "Saved places" },
@@ -2903,7 +2903,8 @@ const swaggerSpec = {
             get: {
                 tags: ["Maps"],
                 summary: "Place autocomplete (public)",
-                description: "Proxies Google Places autocomplete using the server's API key.",
+                description:
+                    "Proxies the configured maps provider (Google Places or Mapbox Geocoding) using the server's API key. Returns a normalized list.",
                 parameters: [
                     {
                         name: "input",
@@ -2914,8 +2915,9 @@ const swaggerSpec = {
                     },
                 ],
                 responses: {
-                    200: { description: "Google Places autocomplete payload." },
-                    500: { description: "Places provider error." },
+                    200: { description: "{ provider, suggestions: [{ placeId, name, address, latitude, longitude }] }" },
+                    400: { description: "Search text is required." },
+                    500: { description: "Maps provider error." },
                 },
             },
         },
